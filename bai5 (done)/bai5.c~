@@ -1,0 +1,17 @@
+/*
+ * bai5.c
+ *
+ * Created: 12/14/2025 10:37:21 AM
+ * Author: huycl
+ */
+
+#include <io.h>
+
+void main(void)
+{
+while (1)
+    {
+    // Please write your application code here
+
+    }
+}

@@ -1,0 +1,38 @@
+RAM Allocation [bytes]
+Variable                                                                          Address   Size
+------------------------------------------------------------------------------------------------
+seg_code                                                                          0x0500      10
+_base_y                                                                           0x050A       4
+
+EEPROM Allocation [bytes]
+Variable                                                                          Address   Size
+------------------------------------------------------------------------------------------------
+
+Register Allocation
+Variable                                                                          Register  Size
+------------------------------------------------------------------------------------------------
+hour                                                                              R5           1
+minute                                                                            R4           1
+second                                                                            R7           1
+d1                                                                                R6           1
+d2                                                                                R9           1
+d3                                                                                R8           1
+d4                                                                                R11          1
+_lcd_x                                                                            R10          1
+_lcd_y                                                                            R13          1
+_lcd_maxx                                                                         R12          1
+
+FLASH Allocation [words]
+Function                                                                          Address   Size
+------------------------------------------------------------------------------------------------
+output_segments                                                                   0x000A0     94
+lcd_print_time                                                                    0x000FE     19
+lcd_countdown                                                                     0x00111     21
+main                                                                              0x00126     92
+_lcd_write_nibble_G100                                                            0x00182     37
+_lcd_write_data                                                                   0x001A7     12
+lcd_gotoxy                                                                        0x001B3     13
+lcd_clear                                                                         0x001C0     10
+lcd_putchar                                                                       0x001CA     21
+lcd_putsf                                                                         0x001DF     19
+lcd_init                                                                          0x001F2     44

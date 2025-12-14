@@ -1,0 +1,50 @@
+#include <mega128.h>
+#include <alcd.h>
+#include <delay.h>
+
+// Bi?n t?ng
+unsigned char tang_hien_tai = 1;
+unsigned char tang_duoc_chon = 5;
+
+void hien_thi_tang() {
+    lcd_clear();
+    lcd_gotoxy(0,0);
+    lcd_putsf("Tang hien tai:");
+    lcd_gotoxy(15,0);
+    lcd_putchar(tang_hien_tai + '0');
+
+    lcd_gotoxy(0,1);
+    lcd_putsf("Tang duoc chon:");
+    lcd_gotoxy(15,1);
+    lcd_putchar(tang_duoc_chon + '0');
+}
+
+void main() {
+    lcd_init(16);
+    hien_thi_tang();
+
+    while (1) {
+        // Gi? l?p thang máy di chuy?n lên
+        if (tang_hien_tai < tang_duoc_chon) {
+            tang_hien_tai++;
+            hien_thi_tang();
+            delay_ms(1000);
+        }
+
+        // Gi? l?p thang máy di chuy?n xu?ng
+        else if (tang_hien_tai > tang_duoc_chon) {
+            tang_hien_tai--;
+            hien_thi_tang();
+            delay_ms(1000);
+        }
+
+        // N?u dã d?n t?ng du?c ch?n
+        else {
+            lcd_clear();
+            lcd_gotoxy(0,0);
+            lcd_putsf("Da den tang ");
+            lcd_putchar(tang_hien_tai + '0');
+            delay_ms(2000);
+        }
+    }
+}

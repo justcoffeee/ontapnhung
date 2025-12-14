@@ -1,0 +1,9 @@
+VERSION:3 SOURCE_TIMESTAMP:5B7DB3CE
+NODE:I LEVEL:0 LINE:1 "C:\Code\School\Nhung\lap trinh\robot_new\Code_vison_32\inc\io.h"
+NODE:I LEVEL:0 LINE:2 "C:\Code\School\Nhung\lap trinh\robot_new\Code_vison_32\inc\alcd.h"
+NODE:I LEVEL:0 LINE:3 "C:\Code\School\Nhung\lap trinh\robot_new\Code_vison_32\inc\delay.h"
+NODE:M LEVEL:0 LINE:5 "RELAY_CAP_NUOC"
+NODE:M LEVEL:0 LINE:6 "RELAY_XA_NUOC"
+NODE:M LEVEL:0 LINE:7 "RELAY_DONG_CO_GIAT"
+NODE:M LEVEL:0 LINE:8 "RELAY_DONG_CO_VAT"
+NODE:F LEVEL:0 LINE:10 "main(void)"

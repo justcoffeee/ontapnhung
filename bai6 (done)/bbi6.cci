@@ -1,0 +1,11 @@
+VERSION:3 SOURCE_TIMESTAMP:5B8E53A9
+NODE:I LEVEL:0 LINE:1 "C:\Code\School\Nhung\lap trinh\robot_new\Code_vison_32\inc\io.h"
+NODE:I LEVEL:0 LINE:2 "C:\Code\School\Nhung\lap trinh\robot_new\Code_vison_32\inc\delay.h"
+NODE:I LEVEL:0 LINE:3 "C:\Code\School\Nhung\lap trinh\robot_new\Code_vison_32\inc\alcd.h"
+NODE:M LEVEL:0 LINE:5 "LEDLCD"
+NODE:V LEVEL:0 LINE:8 "keypad -> RAM:????"
+NODE:F LEVEL:0 LINE:15 "BUTTON(void)"
+NODE:V LEVEL:0 LINE:32 "tang_hien_tai -> R5"
+NODE:V LEVEL:0 LINE:33 "tang_duoc_chon -> R4"
+NODE:F LEVEL:0 LINE:35 "hien_thi(void)"
+NODE:F LEVEL:0 LINE:46 "main(void)"

@@ -1,0 +1,17 @@
+/*
+ * bai10.c
+ *
+ * Created: 12/2/2025 10:39:54 AM
+ * Author: huycl
+ */
+
+#include <io.h>
+
+void main(void)
+{
+while (1)
+    {
+    // Please write your application code here
+
+    }
+}

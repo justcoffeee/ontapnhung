@@ -1,0 +1,32 @@
+RAM Allocation [bytes]
+Variable                                                                          Address   Size
+------------------------------------------------------------------------------------------------
+_base_y                                                                           0x0500       4
+
+EEPROM Allocation [bytes]
+Variable                                                                          Address   Size
+------------------------------------------------------------------------------------------------
+
+Register Allocation
+Variable                                                                          Register  Size
+------------------------------------------------------------------------------------------------
+toc_do                                                                            R5           1
+hoan_thanh                                                                        R2.0      1bit
+_lcd_x                                                                            R4           1
+_lcd_y                                                                            R7           1
+_lcd_maxx                                                                         R6           1
+
+FLASH Allocation [words]
+Function                                                                          Address   Size
+------------------------------------------------------------------------------------------------
+hien_thi_giat                                                                     0x000A4     32
+hien_thi_vat_cao                                                                  0x000C4      4
+hien_thi_hoan_thanh                                                               0x000C8      5
+main                                                                              0x000CD     25
+_lcd_write_nibble_G100                                                            0x000E6     37
+_lcd_write_data                                                                   0x0010B     12
+lcd_gotoxy                                                                        0x00117     13
+lcd_clear                                                                         0x00124     10
+lcd_putchar                                                                       0x0012E     21
+lcd_putsf                                                                         0x00143     19
+lcd_init                                                                          0x00156     44

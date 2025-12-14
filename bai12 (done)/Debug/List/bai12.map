@@ -1,0 +1,37 @@
+RAM Allocation [bytes]
+Variable                                                                          Address   Size
+------------------------------------------------------------------------------------------------
+pass                                                                              0x0500       4
+saved_pass                                                                        0x0504       4
+keypad                                                                            0x0508      18
+_base_y                                                                           0x051A       4
+
+EEPROM Allocation [bytes]
+Variable                                                                          Address   Size
+------------------------------------------------------------------------------------------------
+
+Register Allocation
+Variable                                                                          Register  Size
+------------------------------------------------------------------------------------------------
+dem                                                                               R4,R5        2
+x                                                                                 R6,R7        2
+dem_1                                                                             R8,R9        2
+_lcd_x                                                                            R11          1
+_lcd_y                                                                            R10          1
+_lcd_maxx                                                                         R13          1
+
+FLASH Allocation [words]
+Function                                                                          Address   Size
+------------------------------------------------------------------------------------------------
+timer0_ovf_isr                                                                    0x000B3     55
+BUTTON                                                                            0x000EA     89
+read_saved_password                                                               0x00143     44
+save_new_password                                                                 0x0016F     32
+main                                                                              0x0018F    178
+_lcd_write_nibble_G100                                                            0x00241     37
+_lcd_write_data                                                                   0x00266     12
+lcd_gotoxy                                                                        0x00272     13
+lcd_clear                                                                         0x0027F     10
+lcd_putchar                                                                       0x00289     21
+lcd_putsf                                                                         0x0029E     19
+lcd_init                                                                          0x002B1     44

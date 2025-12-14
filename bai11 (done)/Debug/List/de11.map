@@ -1,0 +1,33 @@
+RAM Allocation [bytes]
+Variable                                                                          Address   Size
+------------------------------------------------------------------------------------------------
+keypad                                                                            0x0500      18
+_base_y                                                                           0x0512       4
+
+EEPROM Allocation [bytes]
+Variable                                                                          Address   Size
+------------------------------------------------------------------------------------------------
+
+Register Allocation
+Variable                                                                          Register  Size
+------------------------------------------------------------------------------------------------
+dem                                                                               R4,R5        2
+x                                                                                 R6,R7        2
+dem_1                                                                             R8,R9        2
+_lcd_x                                                                            R11          1
+_lcd_y                                                                            R10          1
+_lcd_maxx                                                                         R13          1
+
+FLASH Allocation [words]
+Function                                                                          Address   Size
+------------------------------------------------------------------------------------------------
+timer0_ovf_isr                                                                    0x000A6     55
+BUTTON                                                                            0x000DD     86
+main                                                                              0x00133    137
+_lcd_write_nibble_G100                                                            0x001BC     37
+_lcd_write_data                                                                   0x001E1     12
+lcd_gotoxy                                                                        0x001ED     13
+lcd_clear                                                                         0x001FA     10
+lcd_putchar                                                                       0x00204     21
+lcd_putsf                                                                         0x00219     19
+lcd_init                                                                          0x0022C     44
