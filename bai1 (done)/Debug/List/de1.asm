@@ -1087,14 +1087,16 @@ __DELAY_USW_LOOP:
 	.ENDM
 
 ;NAME DEFINITIONS FOR GLOBAL VARIABLES ALLOCATED TO REGISTERS
-	.DEF _checksum=R4
-	.DEF _checksum_msb=R5
-	.DEF _x=R7
-	.DEF _nhietdo=R6
-	.DEF _doam=R9
-	.DEF __lcd_x=R8
-	.DEF __lcd_y=R11
-	.DEF __lcd_maxx=R10
+	.DEF _nhietdo=R5
+	.DEF _doam=R4
+	.DEF _nhietdo_set=R7
+	.DEF _doam_set=R6
+	.DEF _checksum=R8
+	.DEF _checksum_msb=R9
+	.DEF _x=R11
+	.DEF __lcd_x=R10
+	.DEF __lcd_y=R13
+	.DEF __lcd_maxx=R12
 
 	.CSEG
 	.ORG 0x00
@@ -1147,19 +1149,25 @@ _tbl16_G103:
 
 ;GLOBAL REGISTER VARIABLES INITIALIZATION
 __REG_VARS:
+	.DB  0x0,0x0,0x3C,0x19
 	.DB  0x0,0x0,0x0,0x0
-	.DB  0x0,0x0
 
 _0x3:
-	.DB  0x1,0x0,0x2,0x0,0x3,0x0,0x4,0x0
-	.DB  0x5,0x0,0x6,0x0,0x7,0x0,0x8,0x0
-	.DB  0x9
+	.DB  0x30,0x0,0x33,0x0,0x36,0x0,0x31,0x0
+	.DB  0x34,0x0,0x37,0x0,0x32,0x0,0x35,0x0
+	.DB  0x38
 _0x4:
 	.DB  0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0
 	.DB  0x0,0x0
 _0x0:
-	.DB  0x54,0x45,0x4D,0x50,0x3A,0x0,0x48,0x55
-	.DB  0x4D,0x49,0x44,0x3A,0x0
+	.DB  0x54,0x3A,0x0,0x20,0x53,0x3A,0x0,0x48
+	.DB  0x3A,0x0,0x4E,0x68,0x61,0x70,0x3A,0x20
+	.DB  0x0,0x31,0x2E,0x53,0x45,0x54,0x20,0x54
+	.DB  0x2F,0x48,0x0,0x32,0x2E,0x54,0x45,0x4D
+	.DB  0x50,0x20,0x33,0x2E,0x48,0x55,0x4D,0x49
+	.DB  0x0,0x53,0x45,0x54,0x20,0x54,0x45,0x4D
+	.DB  0x50,0x0,0x53,0x45,0x54,0x20,0x48,0x55
+	.DB  0x4D,0x49,0x0
 _0x2000003:
 	.DB  0x80,0xC0
 _0x2040060:
@@ -1169,9 +1177,21 @@ _0x2040000:
 	.DB  0x0
 
 __GLOBAL_INI_TBL:
-	.DW  0x06
+	.DW  0x08
 	.DW  0x04
 	.DW  __REG_VARS*2
+
+	.DW  0x11
+	.DW  _keypad
+	.DW  _0x3*2
+
+	.DW  0x09
+	.DW  _0x45
+	.DW  _0x0*2+41
+
+	.DW  0x09
+	.DW  _0x45+9
+	.DW  _0x0*2+50
 
 	.DW  0x02
 	.DW  __base_y_G100
@@ -1278,27 +1298,43 @@ __GLOBAL_INI_END:
 ;#include <string.h>
 ;#include <stdlib.h>
 ;#include <stdio.h>
+;
 ;#define PIN_DHT PINB.7
 ;#define PORT_DHT PORTB.7
 ;#define DDR_DHT DDRB.7
 ;
-;int keypad[3][3] = {1,2,3,4,5,6,7,8,9};
+;// Nút menu
+;#define BT1 PINB.2
+;#define BT2 PINB.3
+;#define BT3 PINB.0
+;
+;// Keypad 0–8 (gi?ng code m?t kh?u)
+;int keypad[3][3] = {
+;    { '0','3','6' },
+;    { '1','4','7' },
+;    { '2','5','8' }
+;};
 
 	.DSEG
+;
+;unsigned char nhietdo = 0, doam = 0;
+;unsigned char nhietdo_set = 25;   // m?c d?nh
+;unsigned char doam_set = 60;      // m?c d?nh
 ;int checksum = 0;
 ;char x = 0;
-;unsigned char nhietdo = 0, doam = 0;
 ;
+;// ====================== DHT11 ======================
 ;char dht11(unsigned char *nhietdo, unsigned char *doam){
-; 0000 0010 char dht11(unsigned char *nhietdo, unsigned char *doam){
+; 0000 001F char dht11(unsigned char *nhietdo, unsigned char *doam){
 
 	.CSEG
 _dht11:
 ; .FSTART _dht11
-; 0000 0011     int i, j;
-; 0000 0012     int buffer[5] = {0,0,0,0,0};
-; 0000 0013     // buoc 1
-; 0000 0014     DDR_DHT = 1;
+; 0000 0020     int i, j;
+; 0000 0021     int buffer[5] = {0,0,0,0,0};
+; 0000 0022 
+; 0000 0023     // bu?c 1
+; 0000 0024     DDR_DHT = 1;
 	ST   -Y,R27
 	ST   -Y,R26
 	SBIW R28,10
@@ -1315,69 +1351,71 @@ _dht11:
 ;	j -> R18,R19
 ;	buffer -> Y+4
 	SBI  0x17,7
-; 0000 0015     PORT_DHT = 1;
+; 0000 0025     PORT_DHT = 1;
 	SBI  0x18,7
-; 0000 0016     delay_us(60);
+; 0000 0026     delay_us(60);
 	__DELAY_USB 160
-; 0000 0017     // buoc 2
-; 0000 0018     PORT_DHT = 0;
+; 0000 0027 
+; 0000 0028     // bu?c 2
+; 0000 0029     PORT_DHT = 0;
 	CBI  0x18,7
-; 0000 0019     delay_ms(25);
+; 0000 002A     delay_ms(25);
 	LDI  R26,LOW(25)
 	LDI  R27,0
 	CALL _delay_ms
-; 0000 001A     // buoc 3
-; 0000 001B     DDR_DHT = 0;
+; 0000 002B 
+; 0000 002C     // bu?c 3
+; 0000 002D     DDR_DHT = 0;
 	CBI  0x17,7
-; 0000 001C     PORT_DHT = 1;
+; 0000 002E     PORT_DHT = 1;
 	SBI  0x18,7
-; 0000 001D 
-; 0000 001E     // check pin
-; 0000 001F     delay_us(60);
+; 0000 002F 
+; 0000 0030     // check pin
+; 0000 0031     delay_us(60);
 	__DELAY_USB 160
-; 0000 0020     if (PIN_DHT) return 0;
+; 0000 0032     if (PIN_DHT) return 0;
 	SBIS 0x16,7
 	RJMP _0xF
 	LDI  R30,LOW(0)
-	RJMP _0x20C0002
-; 0000 0021     else while (!(PIN_DHT));
+	RJMP _0x20C0004
+; 0000 0033     else while (!(PIN_DHT));
 _0xF:
 _0x11:
 	SBIS 0x16,7
 	RJMP _0x11
-; 0000 0022     delay_us(60);
+; 0000 0034     delay_us(60);
 	__DELAY_USB 160
-; 0000 0023     if (!PIN_DHT) return 0;
+; 0000 0035     if (!PIN_DHT) return 0;
 	SBIC 0x16,7
 	RJMP _0x14
 	LDI  R30,LOW(0)
-	RJMP _0x20C0002
-; 0000 0024     else while ((PIN_DHT));
+	RJMP _0x20C0004
+; 0000 0036     else while ((PIN_DHT));
 _0x14:
 _0x16:
 	SBIC 0x16,7
 	RJMP _0x16
-; 0000 0025 
-; 0000 0026     for (i = 0;i < 5;++ i) {
+; 0000 0037 
+; 0000 0038     for (i = 0; i < 5; ++i) {
 	__GETWRN 16,17,0
 _0x1A:
 	__CPWRN 16,17,5
 	BRGE _0x1B
-; 0000 0027         for (j = 0;j < 8;++ j) {
+; 0000 0039         for (j = 0; j < 8; ++j) {
 	__GETWRN 18,19,0
 _0x1D:
 	__CPWRN 18,19,8
 	BRGE _0x1E
-; 0000 0028             while (!(PIN_DHT));
+; 0000 003A             while (!(PIN_DHT));
 _0x1F:
 	SBIS 0x16,7
 	RJMP _0x1F
-; 0000 0029             delay_us(50);
+; 0000 003B             delay_us(50);
 	__DELAY_USB 133
-; 0000 002A             if (PIN_DHT) {
+; 0000 003C             if (PIN_DHT) {
 	SBIS 0x16,7
 	RJMP _0x22
-; 0000 002B                 buffer[i] |= (1<<(7-j));
+; 0000 003D                 buffer[i] |= (1 << (7 - j));
 	MOVW R30,R16
 	MOVW R26,R28
 	ADIW R26,4
@@ -1400,21 +1438,22 @@ _0x1F:
 	MOVW R26,R24
 	ST   X+,R30
 	ST   X,R31
-; 0000 002C                 while ((PIN_DHT));
+; 0000 003E                 while ((PIN_DHT));
 _0x23:
 	SBIC 0x16,7
 	RJMP _0x23
-; 0000 002D             }
-; 0000 002E         }
+; 0000 003F             }
+; 0000 0040         }
 _0x22:
 	__ADDWRN 18,19,1
 	RJMP _0x1D
 _0x1E:
-; 0000 002F     }
+; 0000 0041     }
 	__ADDWRN 16,17,1
 	RJMP _0x1A
 _0x1B:
-; 0000 0030     checksum = buffer[0] + buffer[1] + buffer[2] + buffer[3];
+; 0000 0042 
+; 0000 0043     checksum = buffer[0] + buffer[1] + buffer[2] + buffer[3];
 	LDD  R30,Y+6
 	LDD  R31,Y+6+1
 	LDD  R26,Y+4
@@ -1429,126 +1468,460 @@ _0x1B:
 	LDD  R27,Y+10+1
 	ADD  R30,R26
 	ADC  R31,R27
-	MOVW R4,R30
-; 0000 0031 
-; 0000 0032     if((checksum)!=buffer[4]) return 0;
+	MOVW R8,R30
+; 0000 0044     if (checksum != buffer[4]) return 0;
 	LDD  R30,Y+12
 	LDD  R31,Y+12+1
-	CP   R30,R4
-	CPC  R31,R5
+	CP   R30,R8
+	CPC  R31,R9
 	BREQ _0x26
 	LDI  R30,LOW(0)
-	RJMP _0x20C0002
-; 0000 0033 
-; 0000 0034     *nhietdo = buffer[2];
+	RJMP _0x20C0004
+; 0000 0045 
+; 0000 0046     *nhietdo = buffer[2];
 _0x26:
 	LDD  R30,Y+8
 	LDD  R26,Y+16
 	LDD  R27,Y+16+1
 	ST   X,R30
-; 0000 0035     *doam = buffer[0];
+; 0000 0047     *doam = buffer[0];
 	LDD  R30,Y+4
 	LDD  R26,Y+14
 	LDD  R27,Y+14+1
 	ST   X,R30
-; 0000 0036     return 1;
+; 0000 0048     return 1;
 	LDI  R30,LOW(1)
-_0x20C0002:
+_0x20C0004:
 	CALL __LOADLOCR4
 	ADIW R28,18
 	RET
-; 0000 0037 }
+; 0000 0049 }
 ; .FEND
 ;
-;void hien_thi() {
-; 0000 0039 void hien_thi() {
-_hien_thi:
-; .FSTART _hien_thi
-; 0000 003A     x = dht11(&nhietdo, &doam);
-	LDI  R30,LOW(6)
-	LDI  R31,HIGH(6)
-	ST   -Y,R31
-	ST   -Y,R30
-	LDI  R26,LOW(9)
-	LDI  R27,HIGH(9)
-	RCALL _dht11
-	MOV  R7,R30
-; 0000 003B     lcd_gotoxy(0, 0);
+;// ====================== HI?N TH? GIÁ TR? Ð?T + TH?C ======================
+;void hien_thi_day_du() {
+; 0000 004C void hien_thi_day_du() {
+_hien_thi_day_du:
+; .FSTART _hien_thi_day_du
+; 0000 004D     lcd_clear();
+	RCALL _lcd_clear
+; 0000 004E 
+; 0000 004F     // Dòng 1: T:xx S:yy
+; 0000 0050     lcd_gotoxy(0,0);
 	LDI  R30,LOW(0)
 	ST   -Y,R30
 	LDI  R26,LOW(0)
 	RCALL _lcd_gotoxy
-; 0000 003C     lcd_putsf("TEMP:");
+; 0000 0051     lcd_putsf("T:");
 	__POINTW2FN _0x0,0
 	RCALL _lcd_putsf
-; 0000 003D     lcd_putchar(nhietdo / 10 + 48);
-	MOV  R26,R6
+; 0000 0052     lcd_putchar(nhietdo/10 + '0');
+	MOV  R26,R5
 	CALL SUBOPT_0x0
-; 0000 003E     lcd_putchar(nhietdo % 10 + 48);
-	MOV  R26,R6
+; 0000 0053     lcd_putchar(nhietdo%10 + '0');
+	MOV  R26,R5
 	CALL SUBOPT_0x1
-; 0000 003F     lcd_gotoxy(0, 1);
+; 0000 0054 
+; 0000 0055     lcd_putsf(" S:");
+	__POINTW2FN _0x0,3
+	RCALL _lcd_putsf
+; 0000 0056     lcd_putchar(nhietdo_set/10 + '0');
+	MOV  R26,R7
+	CALL SUBOPT_0x0
+; 0000 0057     lcd_putchar(nhietdo_set%10 + '0');
+	MOV  R26,R7
+	CALL SUBOPT_0x1
+; 0000 0058 
+; 0000 0059     // Dòng 2: H:xx S:yy
+; 0000 005A     lcd_gotoxy(0,1);
 	LDI  R30,LOW(0)
 	ST   -Y,R30
 	LDI  R26,LOW(1)
 	RCALL _lcd_gotoxy
-; 0000 0040     lcd_putsf("HUMID:");
-	__POINTW2FN _0x0,6
+; 0000 005B     lcd_putsf("H:");
+	__POINTW2FN _0x0,7
 	RCALL _lcd_putsf
-; 0000 0041     lcd_putchar(doam / 10 + 48);
-	MOV  R26,R9
+; 0000 005C     lcd_putchar(doam/10 + '0');
+	MOV  R26,R4
 	CALL SUBOPT_0x0
-; 0000 0042     lcd_putchar(doam % 10 + 48);
-	MOV  R26,R9
+; 0000 005D     lcd_putchar(doam%10 + '0');
+	MOV  R26,R4
 	CALL SUBOPT_0x1
-; 0000 0043 }
+; 0000 005E 
+; 0000 005F     lcd_putsf(" S:");
+	__POINTW2FN _0x0,3
+	RCALL _lcd_putsf
+; 0000 0060     lcd_putchar(doam_set/10 + '0');
+	MOV  R26,R6
+	CALL SUBOPT_0x0
+; 0000 0061     lcd_putchar(doam_set%10 + '0');
+	MOV  R26,R6
+	CALL SUBOPT_0x1
+; 0000 0062 }
 	RET
 ; .FEND
 ;
-;void init_lcd() {
-; 0000 0045 void init_lcd() {
-_init_lcd:
-; .FSTART _init_lcd
-; 0000 0046     lcd_init(16);
-	LDI  R26,LOW(16)
-	RCALL _lcd_init
-; 0000 0047     delay_ms(200);
-	LDI  R26,LOW(200)
+;// ====================== C?P NH?T DHT VÀ HI?N TH? ======================
+;void cap_nhat_dht_va_hien_thi() {
+; 0000 0065 void cap_nhat_dht_va_hien_thi() {
+_cap_nhat_dht_va_hien_thi:
+; .FSTART _cap_nhat_dht_va_hien_thi
+; 0000 0066     x = dht11(&nhietdo, &doam);
+	LDI  R30,LOW(5)
+	LDI  R31,HIGH(5)
+	ST   -Y,R31
+	ST   -Y,R30
+	LDI  R26,LOW(4)
+	LDI  R27,HIGH(4)
+	RCALL _dht11
+	MOV  R11,R30
+; 0000 0067     hien_thi_day_du();
+	RCALL _hien_thi_day_du
+; 0000 0068     delay_ms(1000);
+	LDI  R26,LOW(1000)
+	LDI  R27,HIGH(1000)
+	CALL _delay_ms
+; 0000 0069 }
+	RET
+; .FEND
+;
+;// ====================== BÀN PHÍM ======================
+;unsigned char BUTTON()
+; 0000 006D {
+_BUTTON:
+; .FSTART _BUTTON
+; 0000 006E     char a;
+; 0000 006F     int i, j;
+; 0000 0070 
+; 0000 0071     for(j = 0; j < 3; j++)
+	CALL __SAVELOCR6
+;	a -> R17
+;	i -> R18,R19
+;	j -> R20,R21
+	__GETWRN 20,21,0
+_0x28:
+	__CPWRN 20,21,3
+	BRLT PC+2
+	RJMP _0x29
+; 0000 0072     {
+; 0000 0073         if(j == 0) PORTF = 0b11111101; // PF1 = 0
+	MOV  R0,R20
+	OR   R0,R21
+	BRNE _0x2A
+	LDI  R30,LOW(253)
+	STS  98,R30
+; 0000 0074         if(j == 1) PORTF = 0b11110111; // PF3 = 0
+_0x2A:
+	LDI  R30,LOW(1)
+	LDI  R31,HIGH(1)
+	CP   R30,R20
+	CPC  R31,R21
+	BRNE _0x2B
+	LDI  R30,LOW(247)
+	STS  98,R30
+; 0000 0075         if(j == 2) PORTF = 0b11011111; // PF5 = 0
+_0x2B:
+	LDI  R30,LOW(2)
+	LDI  R31,HIGH(2)
+	CP   R30,R20
+	CPC  R31,R21
+	BRNE _0x2C
+	LDI  R30,LOW(223)
+	STS  98,R30
+; 0000 0076 
+; 0000 0077         delay_ms(10);
+_0x2C:
+	LDI  R26,LOW(10)
 	LDI  R27,0
 	CALL _delay_ms
-; 0000 0048     lcd_clear();
-	RCALL _lcd_clear
-; 0000 0049 }
+; 0000 0078 
+; 0000 0079         for(i = 0; i < 3; i++)
+	__GETWRN 18,19,0
+_0x2E:
+	__CPWRN 18,19,3
+	BRGE _0x2F
+; 0000 007A         {
+; 0000 007B             if(i == 0) {
+	MOV  R0,R18
+	OR   R0,R19
+	BRNE _0x30
+; 0000 007C                 a = PINF & 0x04; // PF2
+	IN   R30,0x0
+	ANDI R30,LOW(0x4)
+	MOV  R17,R30
+; 0000 007D                 if(a == 0) { delay_ms(150); return keypad[j][i]; }
+	CPI  R17,0
+	BRNE _0x31
+	CALL SUBOPT_0x2
+	RJMP _0x20C0003
+; 0000 007E             }
+_0x31:
+; 0000 007F             if(i == 1) {
+_0x30:
+	LDI  R30,LOW(1)
+	LDI  R31,HIGH(1)
+	CP   R30,R18
+	CPC  R31,R19
+	BRNE _0x32
+; 0000 0080                 a = PINF & 0x10; // PF4
+	IN   R30,0x0
+	ANDI R30,LOW(0x10)
+	MOV  R17,R30
+; 0000 0081                 if(a == 0) { delay_ms(150); return keypad[j][i]; }
+	CPI  R17,0
+	BRNE _0x33
+	CALL SUBOPT_0x2
+	RJMP _0x20C0003
+; 0000 0082             }
+_0x33:
+; 0000 0083             if(i == 2) {
+_0x32:
+	LDI  R30,LOW(2)
+	LDI  R31,HIGH(2)
+	CP   R30,R18
+	CPC  R31,R19
+	BRNE _0x34
+; 0000 0084                 a = PINF & 0x01; // PF0
+	IN   R30,0x0
+	ANDI R30,LOW(0x1)
+	MOV  R17,R30
+; 0000 0085                 if(a == 0) { delay_ms(150); return keypad[j][i]; }
+	CPI  R17,0
+	BRNE _0x35
+	CALL SUBOPT_0x2
+	RJMP _0x20C0003
+; 0000 0086             }
+_0x35:
+; 0000 0087         }
+_0x34:
+	__ADDWRN 18,19,1
+	RJMP _0x2E
+_0x2F:
+; 0000 0088     }
+	__ADDWRN 20,21,1
+	RJMP _0x28
+_0x29:
+; 0000 0089     return 0;
+	LDI  R30,LOW(0)
+_0x20C0003:
+	CALL __LOADLOCR6
+	ADIW R28,6
 	RET
+; 0000 008A }
 ; .FEND
 ;
+;// ====================== NH?P 2 CH? S? ======================
+;unsigned char nhap_2_so(const char *title)
+; 0000 008E {
+_nhap_2_so:
+; .FSTART _nhap_2_so
+; 0000 008F     char s[3];
+; 0000 0090     int index = 0;
+; 0000 0091 
+; 0000 0092     lcd_clear();
+	ST   -Y,R27
+	ST   -Y,R26
+	SBIW R28,3
+	ST   -Y,R17
+	ST   -Y,R16
+;	*title -> Y+5
+;	s -> Y+2
+;	index -> R16,R17
+	__GETWRN 16,17,0
+	RCALL _lcd_clear
+; 0000 0093     lcd_puts(title);
+	LDD  R26,Y+5
+	LDD  R27,Y+5+1
+	RCALL _lcd_puts
+; 0000 0094     delay_ms(800);
+	LDI  R26,LOW(800)
+	LDI  R27,HIGH(800)
+	CALL _delay_ms
+; 0000 0095 
+; 0000 0096     lcd_clear();
+	RCALL _lcd_clear
+; 0000 0097     lcd_putsf("Nhap: ");
+	__POINTW2FN _0x0,10
+	RCALL _lcd_putsf
+; 0000 0098 
+; 0000 0099     while(index < 2)
+_0x36:
+	__CPWRN 16,17,2
+	BRGE _0x38
+; 0000 009A     {
+; 0000 009B         unsigned char key = BUTTON();
+; 0000 009C         if(key != 0)
+	SBIW R28,1
+;	*title -> Y+6
+;	s -> Y+3
+;	key -> Y+0
+	RCALL _BUTTON
+	ST   Y,R30
+	CPI  R30,0
+	BREQ _0x39
+; 0000 009D         {
+; 0000 009E             s[index] = key;
+	MOVW R30,R16
+	MOVW R26,R28
+	ADIW R26,3
+	ADD  R30,R26
+	ADC  R31,R27
+	LD   R26,Y
+	STD  Z+0,R26
+; 0000 009F             lcd_gotoxy(6 + index, 0);
+	MOV  R30,R16
+	SUBI R30,-LOW(6)
+	ST   -Y,R30
+	LDI  R26,LOW(0)
+	RCALL _lcd_gotoxy
+; 0000 00A0             lcd_putchar(key);
+	LD   R26,Y
+	RCALL _lcd_putchar
+; 0000 00A1             index++;
+	__ADDWRN 16,17,1
+; 0000 00A2 
+; 0000 00A3             // ? CH? NH? PHÍM
+; 0000 00A4             while(BUTTON() != 0);
+_0x3A:
+	RCALL _BUTTON
+	CPI  R30,0
+	BRNE _0x3A
+; 0000 00A5             delay_ms(150);
+	LDI  R26,LOW(150)
+	LDI  R27,0
+	CALL _delay_ms
+; 0000 00A6         }
+; 0000 00A7     }
+_0x39:
+	ADIW R28,1
+	RJMP _0x36
+_0x38:
+; 0000 00A8 
+; 0000 00A9     s[2] = '\0';
+	LDI  R30,LOW(0)
+	STD  Y+4,R30
+; 0000 00AA     return (unsigned char)atoi(s);
+	MOVW R26,R28
+	ADIW R26,2
+	CALL _atoi
+	LDD  R17,Y+1
+	LDD  R16,Y+0
+	ADIW R28,7
+	RET
+; 0000 00AB }
+; .FEND
+;
+;// ====================== MAIN ======================
 ;void main(void)
-; 0000 004C {
+; 0000 00AF {
 _main:
 ; .FSTART _main
-; 0000 004D     init_lcd();
-	RCALL _init_lcd
-; 0000 004E     DDRF = 0b11101010;
+; 0000 00B0     lcd_init(16);
+	LDI  R26,LOW(16)
+	RCALL _lcd_init
+; 0000 00B1 
+; 0000 00B2     // c?u hình keypad
+; 0000 00B3     DDRF = 0b11101010;      // PF1, PF3, PF5 output; PF2, PF4, PF0 input
 	LDI  R30,LOW(234)
 	STS  97,R30
-; 0000 004F     DDRB.4 = 1;
-	SBI  0x17,4
-; 0000 0050     DDRD.7 = 1;
-	SBI  0x11,7
-; 0000 0051     DDRD.4 = 1;
-	SBI  0x11,4
-; 0000 0052     DDRD.5 = 1;
-	SBI  0x11,5
-; 0000 0053     hien_thi();
-	RCALL _hien_thi
-; 0000 0054     delay_ms(1500);
-	LDI  R26,LOW(1500)
-	LDI  R27,HIGH(1500)
-	CALL _delay_ms
-; 0000 0055 }
-_0x2F:
-	RJMP _0x2F
+; 0000 00B4     PORTF = 0b00010101;     // b?t pull-up cho c?t
+	LDI  R30,LOW(21)
+	STS  98,R30
+; 0000 00B5 
+; 0000 00B6     // nút BT1, BT2, BT3 input + pull-up
+; 0000 00B7     DDRB &= ~( (1<<2) | (1<<3) | (1<<0) );
+	IN   R30,0x17
+	ANDI R30,LOW(0xF2)
+	OUT  0x17,R30
+; 0000 00B8     PORTB |=  (1<<2) | (1<<3) | (1<<0);
+	IN   R30,0x18
+	ORI  R30,LOW(0xD)
+	OUT  0x18,R30
+; 0000 00B9 
+; 0000 00BA     // hi?n th? l?n d?u
+; 0000 00BB     cap_nhat_dht_va_hien_thi();
+	RCALL _cap_nhat_dht_va_hien_thi
+; 0000 00BC 
+; 0000 00BD     while(1)
+_0x3D:
+; 0000 00BE     {
+; 0000 00BF         // c?p nh?t DHT + hi?n th? l?i
+; 0000 00C0         cap_nhat_dht_va_hien_thi();
+	RCALL _cap_nhat_dht_va_hien_thi
+; 0000 00C1 
+; 0000 00C2         // ====================== MENU ======================
+; 0000 00C3         if (BT1 == 0)   // m? menu
+	SBIC 0x16,2
+	RJMP _0x40
+; 0000 00C4         {
+; 0000 00C5             lcd_clear();
+	RCALL _lcd_clear
+; 0000 00C6             lcd_putsf("1.SET T/H");
+	__POINTW2FN _0x0,17
+	RCALL _lcd_putsf
+; 0000 00C7             lcd_gotoxy(0,1);
+	LDI  R30,LOW(0)
+	ST   -Y,R30
+	LDI  R26,LOW(1)
+	RCALL _lcd_gotoxy
+; 0000 00C8             lcd_putsf("2.TEMP 3.HUMI");
+	__POINTW2FN _0x0,27
+	RCALL _lcd_putsf
+; 0000 00C9             delay_ms(1500);
+	CALL SUBOPT_0x3
+; 0000 00CA 
+; 0000 00CB             // ch? BT2 ho?c BT3
+; 0000 00CC             while(1)
+_0x41:
+; 0000 00CD             {
+; 0000 00CE                 if (BT2 == 0)   // cài nhi?t d?
+	SBIC 0x16,3
+	RJMP _0x44
+; 0000 00CF                 {
+; 0000 00D0                     nhietdo_set = nhap_2_so("SET TEMP");
+	__POINTW2MN _0x45,0
+	RCALL _nhap_2_so
+	MOV  R7,R30
+; 0000 00D1                     hien_thi_day_du();
+	RCALL _hien_thi_day_du
+; 0000 00D2                     delay_ms(1500);
+	CALL SUBOPT_0x3
+; 0000 00D3                     break;
+	RJMP _0x43
+; 0000 00D4                 }
+; 0000 00D5 
+; 0000 00D6                 if (BT3 == 0)   // cài d? ?m
+_0x44:
+	SBIC 0x16,0
+	RJMP _0x46
+; 0000 00D7                 {
+; 0000 00D8                     doam_set = nhap_2_so("SET HUMI");
+	__POINTW2MN _0x45,9
+	RCALL _nhap_2_so
+	MOV  R6,R30
+; 0000 00D9                     hien_thi_day_du();
+	RCALL _hien_thi_day_du
+; 0000 00DA                     delay_ms(1500);
+	CALL SUBOPT_0x3
+; 0000 00DB                     break;
+	RJMP _0x43
+; 0000 00DC                 }
+; 0000 00DD             }
+_0x46:
+	RJMP _0x41
+_0x43:
+; 0000 00DE         }
+; 0000 00DF     }
+_0x40:
+	RJMP _0x3D
+; 0000 00E0 }
+_0x47:
+	RJMP _0x47
 ; .FEND
+
+	.DSEG
+_0x45:
+	.BYTE 0x12
 	#ifndef __SLEEP_DEFINED__
 	#define __SLEEP_DEFINED__
 	.EQU __se_bit=0x20
@@ -1630,22 +2003,22 @@ _lcd_gotoxy:
 	LDD  R26,Y+1
 	ADD  R26,R30
 	RCALL __lcd_write_data
-	LDD  R8,Y+1
-	LDD  R11,Y+0
+	LDD  R10,Y+1
+	LDD  R13,Y+0
 	ADIW R28,2
 	RET
 ; .FEND
 _lcd_clear:
 ; .FSTART _lcd_clear
 	LDI  R26,LOW(2)
-	CALL SUBOPT_0x2
+	CALL SUBOPT_0x4
 	LDI  R26,LOW(12)
 	RCALL __lcd_write_data
 	LDI  R26,LOW(1)
-	CALL SUBOPT_0x2
+	CALL SUBOPT_0x4
 	LDI  R30,LOW(0)
-	MOV  R11,R30
-	MOV  R8,R30
+	MOV  R13,R30
+	MOV  R10,R30
 	RET
 ; .FEND
 _lcd_putchar:
@@ -1654,13 +2027,13 @@ _lcd_putchar:
 	LD   R26,Y
 	CPI  R26,LOW(0xA)
 	BREQ _0x2000011
-	CP   R8,R10
+	CP   R10,R12
 	BRLO _0x2000010
 _0x2000011:
 	LDI  R30,LOW(0)
 	ST   -Y,R30
-	INC  R11
-	MOV  R26,R11
+	INC  R13
+	MOV  R26,R13
 	RCALL _lcd_gotoxy
 	LD   R26,Y
 	CPI  R26,LOW(0xA)
@@ -1668,12 +2041,32 @@ _0x2000011:
 	RJMP _0x20C0001
 _0x2000013:
 _0x2000010:
-	INC  R8
+	INC  R10
 	SBI  0x1B,0
 	LD   R26,Y
 	RCALL __lcd_write_data
 	CBI  0x1B,0
 	RJMP _0x20C0001
+; .FEND
+_lcd_puts:
+; .FSTART _lcd_puts
+	ST   -Y,R27
+	ST   -Y,R26
+	ST   -Y,R17
+_0x2000014:
+	LDD  R26,Y+1
+	LDD  R27,Y+1+1
+	LD   R30,X+
+	STD  Y+1,R26
+	STD  Y+1+1,R27
+	MOV  R17,R30
+	CPI  R30,0
+	BREQ _0x2000016
+	MOV  R26,R17
+	RCALL _lcd_putchar
+	RJMP _0x2000014
+_0x2000016:
+	RJMP _0x20C0002
 ; .FEND
 _lcd_putsf:
 ; .FSTART _lcd_putsf
@@ -1695,6 +2088,7 @@ _0x2000017:
 	RCALL _lcd_putchar
 	RJMP _0x2000017
 _0x2000019:
+_0x20C0002:
 	LDD  R17,Y+0
 	ADIW R28,3
 	RET
@@ -1712,7 +2106,7 @@ _lcd_init:
 	CBI  0x1B,2
 	CBI  0x1B,0
 	CBI  0x1B,1
-	LDD  R10,Y+0
+	LDD  R12,Y+0
 	LD   R30,Y
 	SUBI R30,-LOW(128)
 	__PUTB1MN __base_y_G100,2
@@ -1722,9 +2116,9 @@ _lcd_init:
 	LDI  R26,LOW(20)
 	LDI  R27,0
 	CALL _delay_ms
-	CALL SUBOPT_0x3
-	CALL SUBOPT_0x3
-	CALL SUBOPT_0x3
+	CALL SUBOPT_0x5
+	CALL SUBOPT_0x5
+	CALL SUBOPT_0x5
 	LDI  R26,LOW(32)
 	RCALL __lcd_write_nibble_G100
 	__DELAY_USW 200
@@ -1745,6 +2139,70 @@ _0x20C0001:
 	.CSEG
 
 	.CSEG
+_atoi:
+; .FSTART _atoi
+	ST   -Y,R27
+	ST   -Y,R26
+   	ldd  r27,y+1
+   	ld   r26,y
+__atoi0:
+   	ld   r30,x
+        mov  r24,r26
+	MOV  R26,R30
+	CALL _isspace
+        mov  r26,r24
+   	tst  r30
+   	breq __atoi1
+   	adiw r26,1
+   	rjmp __atoi0
+__atoi1:
+   	clt
+   	ld   r30,x
+   	cpi  r30,'-'
+   	brne __atoi2
+   	set
+   	rjmp __atoi3
+__atoi2:
+   	cpi  r30,'+'
+   	brne __atoi4
+__atoi3:
+   	adiw r26,1
+__atoi4:
+   	clr  r22
+   	clr  r23
+__atoi5:
+   	ld   r30,x
+        mov  r24,r26
+	MOV  R26,R30
+	CALL _isdigit
+        mov  r26,r24
+   	tst  r30
+   	breq __atoi6
+   	movw r30,r22
+   	lsl  r22
+   	rol  r23
+   	lsl  r22
+   	rol  r23
+   	add  r22,r30
+   	adc  r23,r31
+   	lsl  r22
+   	rol  r23
+   	ld   r30,x+
+   	clr  r31
+   	subi r30,'0'
+   	add  r22,r30
+   	adc  r23,r31
+   	rjmp __atoi5
+__atoi6:
+   	movw r30,r22
+   	brtc __atoi7
+   	com  r30
+   	com  r31
+   	adiw r30,1
+__atoi7:
+   	adiw r28,2
+   	ret
+; .FEND
 
 	.DSEG
 
@@ -1764,17 +2222,49 @@ _0x20C0001:
 	.CSEG
 
 	.CSEG
+_isdigit:
+; .FSTART _isdigit
+	ST   -Y,R26
+    ldi  r30,1
+    ld   r31,y+
+    cpi  r31,'0'
+    brlo isdigit0
+    cpi  r31,'9'+1
+    brlo isdigit1
+isdigit0:
+    clr  r30
+isdigit1:
+    ret
+; .FEND
+_isspace:
+; .FSTART _isspace
+	ST   -Y,R26
+    ldi  r30,1
+    ld   r31,y+
+    cpi  r31,' '
+    breq isspace1
+    cpi  r31,9
+    brlo isspace0
+    cpi  r31,13+1
+    brlo isspace1
+isspace0:
+    clr  r30
+isspace1:
+    ret
+; .FEND
 
 	.CSEG
 
 	.DSEG
+_keypad:
+	.BYTE 0x12
 __base_y_G100:
 	.BYTE 0x4
 __seed_G102:
 	.BYTE 0x4
 
 	.CSEG
-;OPTIMIZER ADDED SUBROUTINE, CALLED 2 TIMES, CODE SIZE REDUCTION:4 WORDS
+;OPTIMIZER ADDED SUBROUTINE, CALLED 4 TIMES, CODE SIZE REDUCTION:18 WORDS
 SUBOPT_0x0:
 	LDI  R27,0
 	LDI  R30,LOW(10)
@@ -1784,7 +2274,7 @@ SUBOPT_0x0:
 	MOV  R26,R30
 	JMP  _lcd_putchar
 
-;OPTIMIZER ADDED SUBROUTINE, CALLED 2 TIMES, CODE SIZE REDUCTION:4 WORDS
+;OPTIMIZER ADDED SUBROUTINE, CALLED 4 TIMES, CODE SIZE REDUCTION:18 WORDS
 SUBOPT_0x1:
 	CLR  R27
 	LDI  R30,LOW(10)
@@ -1794,15 +2284,38 @@ SUBOPT_0x1:
 	MOV  R26,R30
 	JMP  _lcd_putchar
 
-;OPTIMIZER ADDED SUBROUTINE, CALLED 2 TIMES, CODE SIZE REDUCTION:1 WORDS
+;OPTIMIZER ADDED SUBROUTINE, CALLED 3 TIMES, CODE SIZE REDUCTION:29 WORDS
 SUBOPT_0x2:
+	LDI  R26,LOW(150)
+	LDI  R27,0
+	CALL _delay_ms
+	__MULBNWRU 20,21,6
+	SUBI R30,LOW(-_keypad)
+	SBCI R31,HIGH(-_keypad)
+	MOVW R26,R30
+	MOVW R30,R18
+	LSL  R30
+	ROL  R31
+	ADD  R26,R30
+	ADC  R27,R31
+	LD   R30,X
+	RET
+
+;OPTIMIZER ADDED SUBROUTINE, CALLED 3 TIMES, CODE SIZE REDUCTION:1 WORDS
+SUBOPT_0x3:
+	LDI  R26,LOW(1500)
+	LDI  R27,HIGH(1500)
+	JMP  _delay_ms
+
+;OPTIMIZER ADDED SUBROUTINE, CALLED 2 TIMES, CODE SIZE REDUCTION:1 WORDS
+SUBOPT_0x4:
 	CALL __lcd_write_data
 	LDI  R26,LOW(3)
 	LDI  R27,0
 	JMP  _delay_ms
 
 ;OPTIMIZER ADDED SUBROUTINE, CALLED 3 TIMES, CODE SIZE REDUCTION:7 WORDS
-SUBOPT_0x3:
+SUBOPT_0x5:
 	LDI  R26,LOW(48)
 	CALL __lcd_write_nibble_G100
 	__DELAY_USW 200
@@ -1908,6 +2421,10 @@ __CHKSW1:
 __CHKSW2:
 	RET
 
+__SAVELOCR6:
+	ST   -Y,R21
+__SAVELOCR5:
+	ST   -Y,R20
 __SAVELOCR4:
 	ST   -Y,R19
 __SAVELOCR3:
@@ -1917,6 +2434,10 @@ __SAVELOCR2:
 	ST   -Y,R16
 	RET
 
+__LOADLOCR6:
+	LDD  R21,Y+5
+__LOADLOCR5:
+	LDD  R20,Y+4
 __LOADLOCR4:
 	LDD  R19,Y+3
 __LOADLOCR3:

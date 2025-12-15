@@ -1090,13 +1090,11 @@ __DELAY_USW_LOOP:
 	.DEF _hour=R5
 	.DEF _minute=R4
 	.DEF _second=R7
-	.DEF _d1=R6
-	.DEF _d2=R9
-	.DEF _d3=R8
-	.DEF _d4=R11
-	.DEF __lcd_x=R10
-	.DEF __lcd_y=R13
-	.DEF __lcd_maxx=R12
+	.DEF _i=R8
+	.DEF _i_msb=R9
+	.DEF __lcd_x=R6
+	.DEF __lcd_y=R11
+	.DEF __lcd_maxx=R10
 
 	.CSEG
 	.ORG 0x00
@@ -1151,10 +1149,11 @@ _0x3:
 _0x0:
 	.DB  0x54,0x69,0x6D,0x65,0x3A,0x20,0x0,0x43
 	.DB  0x6F,0x6E,0x20,0x0,0x73,0x20,0x63,0x68
-	.DB  0x6F,0x20,0x63,0x61,0x20,0x61,0x6E,0x0
-	.DB  0x43,0x68,0x6F,0x20,0x63,0x61,0x20,0x61
-	.DB  0x6E,0x21,0x0,0x44,0x61,0x6E,0x67,0x20
-	.DB  0x63,0x68,0x6F,0x2E,0x2E,0x2E,0x0
+	.DB  0x6F,0x20,0x63,0x61,0x20,0x61,0x6E,0x20
+	.DB  0x0,0x43,0x68,0x6F,0x20,0x63,0x61,0x20
+	.DB  0x61,0x6E,0x21,0x20,0x20,0x20,0x0,0x44
+	.DB  0x61,0x6E,0x67,0x20,0x64,0x6F,0x69,0x20
+	.DB  0x67,0x69,0x6F,0x20,0x61,0x6E,0x0
 _0x2000003:
 	.DB  0x80,0xC0
 
@@ -1266,15 +1265,12 @@ __GLOBAL_INI_END:
 ;#include <delay.h>
 ;#include <alcd.h>
 ;
-;unsigned char hour = 6;
+;/* ===== TH?I GIAN GI? L?P ===== */
+;unsigned char hour   = 6;
 ;unsigned char minute = 59;
 ;unsigned char second = 58;
-;unsigned char d1;
-;unsigned char d2;
-;unsigned char d3;
-;unsigned char d4;
-;
-;// B?ng mã cho LED 7 do?n (abcdefg)
+;int i;
+;/* ===== B?NG MÃ LED 7 ÐO?N (abcdefg) ===== */
 ;unsigned char seg_code[10] = {
 ;    0b0111111, // 0
 ;    0b0000110, // 1
@@ -1290,172 +1286,187 @@ __GLOBAL_INI_END:
 
 	.DSEG
 ;
-;// Xu?t d? li?u ra các do?n
-;void output_segments(unsigned char code, unsigned char led) {
-; 0000 001C void output_segments(unsigned char code, unsigned char led) {
+;/* ===== XU?T MÃ ÐO?N ===== */
+;void output_segments(unsigned char code) {
+; 0000 0019 void output_segments(unsigned char code) {
 
 	.CSEG
 _output_segments:
 ; .FSTART _output_segments
-; 0000 001D     if (led == 1) PORTF |= (1<<0);
+; 0000 001A     if (code & (1<<0)) PORTF |= (1<<1); else PORTF &= ~(1<<1);
 	ST   -Y,R26
-;	code -> Y+1
-;	led -> Y+0
+;	code -> Y+0
+	LD   R30,Y
+	ANDI R30,LOW(0x1)
+	BREQ _0x4
+	LDS  R30,98
+	ORI  R30,2
+	RJMP _0x26
+_0x4:
+	LDS  R30,98
+	ANDI R30,0xFD
+_0x26:
+	STS  98,R30
+; 0000 001B     if (code & (1<<1)) PORTF |= (1<<5); else PORTF &= ~(1<<5);
+	LD   R30,Y
+	ANDI R30,LOW(0x2)
+	BREQ _0x6
+	LDS  R30,98
+	ORI  R30,0x20
+	RJMP _0x27
+_0x6:
+	LDS  R30,98
+	ANDI R30,0xDF
+_0x27:
+	STS  98,R30
+; 0000 001C     if (code & (1<<2)) PORTA |= (1<<7); else PORTA &= ~(1<<7);
+	LD   R30,Y
+	ANDI R30,LOW(0x4)
+	BREQ _0x8
+	SBI  0x1B,7
+	RJMP _0x9
+_0x8:
+	CBI  0x1B,7
+; 0000 001D     if (code & (1<<3)) PORTD |= (1<<1); else PORTD &= ~(1<<1);
+_0x9:
+	LD   R30,Y
+	ANDI R30,LOW(0x8)
+	BREQ _0xA
+	SBI  0x12,1
+	RJMP _0xB
+_0xA:
+	CBI  0x12,1
+; 0000 001E     if (code & (1<<4)) PORTD |= (1<<2); else PORTD &= ~(1<<2);
+_0xB:
+	LD   R30,Y
+	ANDI R30,LOW(0x10)
+	BREQ _0xC
+	SBI  0x12,2
+	RJMP _0xD
+_0xC:
+	CBI  0x12,2
+; 0000 001F     if (code & (1<<5)) PORTF |= (1<<2); else PORTF &= ~(1<<2);
+_0xD:
+	LD   R30,Y
+	ANDI R30,LOW(0x20)
+	BREQ _0xE
+	LDS  R30,98
+	ORI  R30,4
+	RJMP _0x28
+_0xE:
+	LDS  R30,98
+	ANDI R30,0xFB
+_0x28:
+	STS  98,R30
+; 0000 0020     if (code & (1<<6)) PORTD |= (1<<3); else PORTD &= ~(1<<3);
+	LD   R30,Y
+	ANDI R30,LOW(0x40)
+	BREQ _0x10
+	SBI  0x12,3
+	RJMP _0x11
+_0x10:
+	CBI  0x12,3
+; 0000 0021 }
+_0x11:
+	RJMP _0x2020001
+; .FEND
+;
+;/* ===== CH?N LED ===== */
+;void select_digit(unsigned char pos) {
+; 0000 0024 void select_digit(unsigned char pos) {
+_select_digit:
+; .FSTART _select_digit
+; 0000 0025     PORTF &= ~((1<<0)|(1<<3)|(1<<4)|(1<<6));
+	ST   -Y,R26
+;	pos -> Y+0
+	LDS  R30,98
+	ANDI R30,LOW(0xA6)
+	STS  98,R30
+; 0000 0026     if(pos==1) PORTF |= (1<<0);
 	LD   R26,Y
 	CPI  R26,LOW(0x1)
-	BRNE _0x4
+	BRNE _0x12
 	LDS  R30,98
 	ORI  R30,1
 	STS  98,R30
-; 0000 001E     if (led == 2) PORTF |= (1<<3);
-_0x4:
+; 0000 0027     if(pos==2) PORTF |= (1<<3);
+_0x12:
 	LD   R26,Y
 	CPI  R26,LOW(0x2)
-	BRNE _0x5
+	BRNE _0x13
 	LDS  R30,98
 	ORI  R30,8
 	STS  98,R30
-; 0000 001F     if (led == 3) PORTF |= (1<<4);
-_0x5:
+; 0000 0028     if(pos==3) PORTF |= (1<<4);
+_0x13:
 	LD   R26,Y
 	CPI  R26,LOW(0x3)
-	BRNE _0x6
+	BRNE _0x14
 	LDS  R30,98
 	ORI  R30,0x10
 	STS  98,R30
-; 0000 0020     if (led == 4) PORTF |= (1<<6);
-_0x6:
+; 0000 0029     if(pos==4) PORTF |= (1<<6);
+_0x14:
 	LD   R26,Y
 	CPI  R26,LOW(0x4)
-	BRNE _0x7
+	BRNE _0x15
 	LDS  R30,98
 	ORI  R30,0x40
 	STS  98,R30
-; 0000 0021     if (code & (1<<0)) PORTF |= (1<<1); else PORTF &= ~(1<<1); // a
-_0x7:
-	LDD  R30,Y+1
-	ANDI R30,LOW(0x1)
-	BREQ _0x8
-	LDS  R30,98
-	ORI  R30,2
-	RJMP _0x2A
-_0x8:
-	LDS  R30,98
-	ANDI R30,0xFD
-_0x2A:
-	STS  98,R30
-; 0000 0022     if (code & (1<<1)) PORTF |= (1<<5); else PORTF &= ~(1<<5); // b
-	LDD  R30,Y+1
-	ANDI R30,LOW(0x2)
-	BREQ _0xA
-	LDS  R30,98
-	ORI  R30,0x20
-	RJMP _0x2B
-_0xA:
-	LDS  R30,98
-	ANDI R30,0xDF
-_0x2B:
-	STS  98,R30
-; 0000 0023     if (code & (1<<2)) PORTA |= (1<<7); else PORTA &= ~(1<<7); // c
-	LDD  R30,Y+1
-	ANDI R30,LOW(0x4)
-	BREQ _0xC
-	SBI  0x1B,7
-	RJMP _0xD
-_0xC:
-	CBI  0x1B,7
-; 0000 0024     if (code & (1<<3)) PORTD |= (1<<1); else PORTD &= ~(1<<1); // d
-_0xD:
-	LDD  R30,Y+1
-	ANDI R30,LOW(0x8)
-	BREQ _0xE
-	SBI  0x12,1
-	RJMP _0xF
-_0xE:
-	CBI  0x12,1
-; 0000 0025     if (code & (1<<4)) PORTD |= (1<<2); else PORTD &= ~(1<<2); // e
-_0xF:
-	LDD  R30,Y+1
-	ANDI R30,LOW(0x10)
-	BREQ _0x10
-	SBI  0x12,2
-	RJMP _0x11
-_0x10:
-	CBI  0x12,2
-; 0000 0026     if (code & (1<<5)) PORTF |= (1<<2); else PORTF &= ~(1<<2); // f
-_0x11:
-	LDD  R30,Y+1
-	ANDI R30,LOW(0x20)
-	BREQ _0x12
-	LDS  R30,98
-	ORI  R30,4
-	RJMP _0x2C
-_0x12:
-	LDS  R30,98
-	ANDI R30,0xFB
-_0x2C:
-	STS  98,R30
-; 0000 0027     if (code & (1<<6)) PORTD |= (1<<3); else PORTD &= ~(1<<3); // g
-	LDD  R30,Y+1
-	ANDI R30,LOW(0x40)
-	BREQ _0x14
-	SBI  0x12,3
-	RJMP _0x15
-_0x14:
-	CBI  0x12,3
-; 0000 0028 }
+; 0000 002A }
 _0x15:
+	RJMP _0x2020001
+; .FEND
+;
+;/* ===== HI?N TH? LED 7 ÐO?N HH:MM ===== */
+;void display_time_led(unsigned char h, unsigned char m) {
+; 0000 002D void display_time_led(unsigned char h, unsigned char m) {
+_display_time_led:
+; .FSTART _display_time_led
+; 0000 002E     select_digit(1);
+	ST   -Y,R26
+;	h -> Y+1
+;	m -> Y+0
+	LDI  R26,LOW(1)
+	RCALL _select_digit
+; 0000 002F     output_segments(seg_code[h/10]);
+	RCALL SUBOPT_0x0
+	RCALL SUBOPT_0x1
+; 0000 0030     delay_ms(2);
+; 0000 0031 
+; 0000 0032     select_digit(2);
+	LDI  R26,LOW(2)
+	RCALL _select_digit
+; 0000 0033     output_segments(seg_code[h%10]);
+	RCALL SUBOPT_0x2
+	RCALL SUBOPT_0x1
+; 0000 0034     delay_ms(2);
+; 0000 0035 
+; 0000 0036     select_digit(3);
+	LDI  R26,LOW(3)
+	RCALL _select_digit
+; 0000 0037     output_segments(seg_code[m/10]);
+	RCALL SUBOPT_0x3
+	RCALL SUBOPT_0x1
+; 0000 0038     delay_ms(2);
+; 0000 0039 
+; 0000 003A     select_digit(4);
+	LDI  R26,LOW(4)
+	RCALL _select_digit
+; 0000 003B     output_segments(seg_code[m%10]);
+	RCALL SUBOPT_0x4
+	RCALL SUBOPT_0x1
+; 0000 003C     delay_ms(2);
+; 0000 003D }
 	RJMP _0x2020002
 ; .FEND
 ;
-;// Ch?n LED
-;void select_digit(unsigned char pos) {
-; 0000 002B void select_digit(unsigned char pos) {
-; 0000 002C     PORTF &= ~((1<<0)|(1<<3)|(1<<4)|(1<<6)); // t?t h?t
-;	pos -> Y+0
-; 0000 002D     switch(pos) {
-; 0000 002E         case 1: PORTF |= (1<<0); break; // LED1
-; 0000 002F         case 2: PORTF |= (1<<3); break; // LED2
-; 0000 0030         case 3: PORTF |= (1<<4); break; // LED3
-; 0000 0031         case 4: PORTF |= (1<<6); break; // LED4
-; 0000 0032     }
-; 0000 0033 }
-;
-;// Hi?n th? HHMM tinh
-;void display_time_led(unsigned char h, unsigned char m) {
-; 0000 0036 void display_time_led(unsigned char h, unsigned char m) {
-; 0000 0037     unsigned char d1 = h / 10;   // ch? s? hàng ch?c gi?
-; 0000 0038     unsigned char d2 = h % 10;   // ch? s? hàng don v? gi?
-; 0000 0039     unsigned char d3 = m / 10;   // ch? s? hàng ch?c phút
-; 0000 003A     unsigned char d4 = m % 10;   // ch? s? hàng don v? phút
-; 0000 003B 
-; 0000 003C     // Hi?n th? l?n lu?t 4 ch? s?
-; 0000 003D     output_segments(seg_code[d1], 1);  // LED1: gi? hàng ch?c
-;	h -> Y+5
-;	m -> Y+4
-;	d1 -> R17
-;	d2 -> R16
-;	d3 -> R19
-;	d4 -> R18
-; 0000 003E     delay_ms(2);
-; 0000 003F 
-; 0000 0040     output_segments(seg_code[d2], 2);  // LED2: gi? hàng don v?
-; 0000 0041     delay_ms(2);
-; 0000 0042 
-; 0000 0043     output_segments(seg_code[d3], 3);  // LED3: phút hàng ch?c
-; 0000 0044     delay_ms(2);
-; 0000 0045 
-; 0000 0046     output_segments(seg_code[d4], 4);  // LED4: phút hàng don v?
-; 0000 0047     delay_ms(2);
-; 0000 0048 }
-;
-;
-;// LCD
-;void lcd_print_time(unsigned char h, unsigned char m) {
-; 0000 004C void lcd_print_time(unsigned char h, unsigned char m) {
-_lcd_print_time:
-; .FSTART _lcd_print_time
-; 0000 004D     lcd_gotoxy(0,0);
+;/* ===== HI?N TH? LCD ===== */
+;void lcd_show_time(unsigned char h, unsigned char m) {
+; 0000 0040 void lcd_show_time(unsigned char h, unsigned char m) {
+_lcd_show_time:
+; .FSTART _lcd_show_time
+; 0000 0041     lcd_gotoxy(0,0);
 	ST   -Y,R26
 ;	h -> Y+1
 ;	m -> Y+0
@@ -1463,201 +1474,182 @@ _lcd_print_time:
 	ST   -Y,R30
 	LDI  R26,LOW(0)
 	RCALL _lcd_gotoxy
-; 0000 004E     lcd_putsf("Time: ");
+; 0000 0042     lcd_putsf("Time: ");
 	__POINTW2FN _0x0,0
 	RCALL _lcd_putsf
-; 0000 004F     lcd_putchar(h/10 + '0');
-	LDD  R26,Y+1
+; 0000 0043     lcd_putchar(h/10 + '0');
 	RCALL SUBOPT_0x0
-; 0000 0050     lcd_putchar(h%10 + '0');
-	LDD  R26,Y+1
-	RCALL SUBOPT_0x1
-; 0000 0051     lcd_putchar(':');
+	RCALL SUBOPT_0x5
+; 0000 0044     lcd_putchar(h%10 + '0');
+	RCALL SUBOPT_0x2
+	RCALL SUBOPT_0x5
+; 0000 0045     lcd_putchar(':');
 	LDI  R26,LOW(58)
 	RCALL _lcd_putchar
-; 0000 0052     lcd_putchar(m/10 + '0');
-	LD   R26,Y
-	RCALL SUBOPT_0x0
-; 0000 0053     lcd_putchar(m%10 + '0');
-	LD   R26,Y
-	RCALL SUBOPT_0x1
-; 0000 0054 }
+; 0000 0046     lcd_putchar(m/10 + '0');
+	RCALL SUBOPT_0x3
+	RCALL SUBOPT_0x5
+; 0000 0047     lcd_putchar(m%10 + '0');
+	RCALL SUBOPT_0x4
+	RCALL SUBOPT_0x5
+; 0000 0048 }
 	RJMP _0x2020002
 ; .FEND
 ;
-;void lcd_countdown(unsigned char s) {
-; 0000 0056 void lcd_countdown(unsigned char s) {
-_lcd_countdown:
-; .FSTART _lcd_countdown
-; 0000 0057     lcd_gotoxy(0,1);
+;void lcd_show_countdown(unsigned char s) {
+; 0000 004A void lcd_show_countdown(unsigned char s) {
+_lcd_show_countdown:
+; .FSTART _lcd_show_countdown
+; 0000 004B     lcd_gotoxy(0,1);
 	ST   -Y,R26
 ;	s -> Y+0
 	LDI  R30,LOW(0)
 	ST   -Y,R30
 	LDI  R26,LOW(1)
 	RCALL _lcd_gotoxy
-; 0000 0058     if (s > 0) {
+; 0000 004C     if (s > 0) {
 	LD   R26,Y
 	CPI  R26,LOW(0x1)
-	BRLO _0x1D
-; 0000 0059         lcd_putsf("Con ");
+	BRLO _0x16
+; 0000 004D         lcd_putsf("Con ");
 	__POINTW2FN _0x0,7
 	RCALL _lcd_putsf
-; 0000 005A         lcd_putchar(s + '0');
+; 0000 004E         lcd_putchar(s + '0');
 	LD   R26,Y
 	SUBI R26,-LOW(48)
 	RCALL _lcd_putchar
-; 0000 005B         lcd_putsf("s cho ca an");
+; 0000 004F         lcd_putsf("s cho ca an ");
 	__POINTW2FN _0x0,12
-	RJMP _0x2E
-; 0000 005C     } else {
-_0x1D:
-; 0000 005D         lcd_putsf("Cho ca an!");
-	__POINTW2FN _0x0,24
-_0x2E:
+	RJMP _0x29
+; 0000 0050     } else {
+_0x16:
+; 0000 0051         lcd_putsf("Cho ca an!   ");
+	__POINTW2FN _0x0,25
+_0x29:
 	RCALL _lcd_putsf
-; 0000 005E     }
-; 0000 005F }
+; 0000 0052     }
+; 0000 0053 }
 	RJMP _0x2020001
 ; .FEND
 ;
+;/* ===== MAIN ===== */
 ;void main(void) {
-; 0000 0061 void main(void) {
+; 0000 0056 void main(void) {
 _main:
 ; .FSTART _main
-; 0000 0062     lcd_init(16);
+; 0000 0057 
+; 0000 0058     lcd_init(16);
 	LDI  R26,LOW(16)
 	RCALL _lcd_init
-; 0000 0063     lcd_clear();
+; 0000 0059     lcd_clear();
 	RCALL _lcd_clear
-; 0000 0064 
-; 0000 0065     DDRF = 0xFF;
+; 0000 005A 
+; 0000 005B     DDRF = 0xFF;
 	LDI  R30,LOW(255)
 	STS  97,R30
-; 0000 0066     DDRA |= (1<<7);
+; 0000 005C     DDRA |= (1<<7);
 	SBI  0x1A,7
-; 0000 0067     DDRD |= (1<<1)|(1<<2)|(1<<3);
+; 0000 005D     DDRD |= (1<<1)|(1<<2)|(1<<3);
 	IN   R30,0x11
 	ORI  R30,LOW(0xE)
 	OUT  0x11,R30
-; 0000 0068 
-; 0000 0069     while(1) {
-_0x1F:
-; 0000 006A         lcd_print_time(hour, minute);
+; 0000 005E 
+; 0000 005F     while(1) {
+_0x18:
+; 0000 0060 
+; 0000 0061         /* Quét LED liên t?c */
+; 0000 0062         for(i=0;i<125;i++) {
+	CLR  R8
+	CLR  R9
+_0x1C:
+	LDI  R30,LOW(125)
+	LDI  R31,HIGH(125)
+	CP   R8,R30
+	CPC  R9,R31
+	BRGE _0x1D
+; 0000 0063             display_time_led(hour, minute);
 	ST   -Y,R5
 	MOV  R26,R4
-	RCALL _lcd_print_time
-; 0000 006B         if (hour == 7 && minute == 0 && second <= 2) {
+	RCALL _display_time_led
+; 0000 0064         }
+	MOVW R30,R8
+	ADIW R30,1
+	MOVW R8,R30
+	RJMP _0x1C
+_0x1D:
+; 0000 0065 
+; 0000 0066         /* Hi?n th? LCD */
+; 0000 0067         lcd_show_time(hour, minute);
+	ST   -Y,R5
+	MOV  R26,R4
+	RCALL _lcd_show_time
+; 0000 0068 
+; 0000 0069         if(hour==7 && minute==0 && second<=2)
 	LDI  R30,LOW(7)
 	CP   R30,R5
-	BRNE _0x23
+	BRNE _0x1F
 	TST  R4
-	BRNE _0x23
+	BRNE _0x1F
 	LDI  R30,LOW(2)
 	CP   R30,R7
-	BRSH _0x24
-_0x23:
-	RJMP _0x22
-_0x24:
-; 0000 006C             lcd_countdown(second);
+	BRSH _0x20
+_0x1F:
+	RJMP _0x1E
+_0x20:
+; 0000 006A             lcd_show_countdown(second);
 	MOV  R26,R7
-	RCALL _lcd_countdown
-; 0000 006D         } else {
-	RJMP _0x25
-_0x22:
-; 0000 006E             lcd_gotoxy(0,1);
+	RCALL _lcd_show_countdown
+; 0000 006B         else {
+	RJMP _0x21
+_0x1E:
+; 0000 006C             lcd_gotoxy(0,1);
 	LDI  R30,LOW(0)
 	ST   -Y,R30
 	LDI  R26,LOW(1)
 	RCALL _lcd_gotoxy
-; 0000 006F             lcd_putsf("Dang cho...");
-	__POINTW2FN _0x0,35
+; 0000 006D             lcd_putsf("Dang doi gio an");
+	__POINTW2FN _0x0,39
 	RCALL _lcd_putsf
-; 0000 0070         }
-_0x25:
-; 0000 0071 
-; 0000 0072         d1 = hour / 10;   // ch? s? hàng ch?c gi?
-	MOV  R26,R5
-	LDI  R27,0
-	LDI  R30,LOW(10)
-	LDI  R31,HIGH(10)
-	CALL __DIVW21
-	MOV  R6,R30
-; 0000 0073         d2 = hour % 10;   // ch? s? hàng don v? gi?
-	MOV  R26,R5
-	CLR  R27
-	LDI  R30,LOW(10)
-	LDI  R31,HIGH(10)
-	CALL __MODW21
-	MOV  R9,R30
-; 0000 0074         d3 = minute / 10;   // ch? s? hàng ch?c phút
-	MOV  R26,R4
-	LDI  R27,0
-	LDI  R30,LOW(10)
-	LDI  R31,HIGH(10)
-	CALL __DIVW21
-	MOV  R8,R30
-; 0000 0075         d4 = minute % 10;   // ch? s? hàng don v? phút
-	MOV  R26,R4
-	CLR  R27
-	LDI  R30,LOW(10)
-	LDI  R31,HIGH(10)
-	CALL __MODW21
-	MOV  R11,R30
-; 0000 0076 
-; 0000 0077         output_segments(d1, d1);
-	ST   -Y,R6
-	MOV  R26,R6
-	RCALL _output_segments
-; 0000 0078         output_segments(d2, d2);
-	ST   -Y,R9
-	MOV  R26,R9
-	RCALL _output_segments
-; 0000 0079         output_segments(d3, d3);
-	ST   -Y,R8
-	MOV  R26,R8
-	RCALL _output_segments
-; 0000 007A         output_segments(d4, d4);
-	ST   -Y,R11
-	MOV  R26,R11
-	RCALL _output_segments
-; 0000 007B 
-; 0000 007C         delay_ms(1000);
+; 0000 006E         }
+_0x21:
+; 0000 006F 
+; 0000 0070         /* C?p nh?t th?i gian */
+; 0000 0071         delay_ms(1000);
 	LDI  R26,LOW(1000)
 	LDI  R27,HIGH(1000)
 	CALL _delay_ms
-; 0000 007D         second++;
+; 0000 0072         second++;
 	INC  R7
-; 0000 007E         if (second == 60) {
+; 0000 0073         if(second==60) {
 	LDI  R30,LOW(60)
 	CP   R30,R7
-	BRNE _0x26
-; 0000 007F             second = 0;
+	BRNE _0x22
+; 0000 0074             second=0;
 	CLR  R7
-; 0000 0080             minute++;
+; 0000 0075             minute++;
 	INC  R4
-; 0000 0081             if (minute == 60) {
+; 0000 0076             if(minute==60) {
 	CP   R30,R4
-	BRNE _0x27
-; 0000 0082                 minute = 0;
+	BRNE _0x23
+; 0000 0077                 minute=0;
 	CLR  R4
-; 0000 0083                 hour++;
+; 0000 0078                 hour++;
 	INC  R5
-; 0000 0084                 if (hour == 24) hour = 0;
+; 0000 0079                 if(hour==24) hour=0;
 	LDI  R30,LOW(24)
 	CP   R30,R5
-	BRNE _0x28
+	BRNE _0x24
 	CLR  R5
-; 0000 0085             }
-_0x28:
-; 0000 0086         }
-_0x27:
-; 0000 0087     }
-_0x26:
-	RJMP _0x1F
-; 0000 0088 }
-_0x29:
-	RJMP _0x29
+; 0000 007A             }
+_0x24:
+; 0000 007B         }
+_0x23:
+; 0000 007C     }
+_0x22:
+	RJMP _0x18
+; 0000 007D }
+_0x25:
+	RJMP _0x25
 ; .FEND
 	#ifndef __SLEEP_DEFINED__
 	#define __SLEEP_DEFINED__
@@ -1740,8 +1732,8 @@ _lcd_gotoxy:
 	LDD  R26,Y+1
 	ADD  R26,R30
 	RCALL __lcd_write_data
-	LDD  R10,Y+1
-	LDD  R13,Y+0
+	LDD  R6,Y+1
+	LDD  R11,Y+0
 _0x2020002:
 	ADIW R28,2
 	RET
@@ -1749,14 +1741,14 @@ _0x2020002:
 _lcd_clear:
 ; .FSTART _lcd_clear
 	LDI  R26,LOW(2)
-	RCALL SUBOPT_0x2
+	RCALL SUBOPT_0x6
 	LDI  R26,LOW(12)
 	RCALL __lcd_write_data
 	LDI  R26,LOW(1)
-	RCALL SUBOPT_0x2
+	RCALL SUBOPT_0x6
 	LDI  R30,LOW(0)
-	MOV  R13,R30
-	MOV  R10,R30
+	MOV  R11,R30
+	MOV  R6,R30
 	RET
 ; .FEND
 _lcd_putchar:
@@ -1765,13 +1757,13 @@ _lcd_putchar:
 	LD   R26,Y
 	CPI  R26,LOW(0xA)
 	BREQ _0x2000011
-	CP   R10,R12
+	CP   R6,R10
 	BRLO _0x2000010
 _0x2000011:
 	LDI  R30,LOW(0)
 	ST   -Y,R30
-	INC  R13
-	MOV  R26,R13
+	INC  R11
+	MOV  R26,R11
 	RCALL _lcd_gotoxy
 	LD   R26,Y
 	CPI  R26,LOW(0xA)
@@ -1779,7 +1771,7 @@ _0x2000011:
 	RJMP _0x2020001
 _0x2000013:
 _0x2000010:
-	INC  R10
+	INC  R6
 	SBI  0x1B,0
 	LD   R26,Y
 	RCALL __lcd_write_data
@@ -1823,7 +1815,7 @@ _lcd_init:
 	CBI  0x1B,2
 	CBI  0x1B,0
 	CBI  0x1B,1
-	LDD  R12,Y+0
+	LDD  R10,Y+0
 	LD   R30,Y
 	SUBI R30,-LOW(128)
 	__PUTB1MN __base_y_G100,2
@@ -1833,9 +1825,9 @@ _lcd_init:
 	LDI  R26,LOW(20)
 	LDI  R27,0
 	CALL _delay_ms
-	RCALL SUBOPT_0x3
-	RCALL SUBOPT_0x3
-	RCALL SUBOPT_0x3
+	RCALL SUBOPT_0x7
+	RCALL SUBOPT_0x7
+	RCALL SUBOPT_0x7
 	LDI  R26,LOW(32)
 	RCALL __lcd_write_nibble_G100
 	__DELAY_USW 200
@@ -1860,35 +1852,67 @@ __base_y_G100:
 	.BYTE 0x4
 
 	.CSEG
-;OPTIMIZER ADDED SUBROUTINE, CALLED 2 TIMES, CODE SIZE REDUCTION:4 WORDS
+;OPTIMIZER ADDED SUBROUTINE, CALLED 2 TIMES, CODE SIZE REDUCTION:1 WORDS
 SUBOPT_0x0:
+	LDD  R26,Y+1
 	LDI  R27,0
 	LDI  R30,LOW(10)
 	LDI  R31,HIGH(10)
 	CALL __DIVW21
-	SUBI R30,-LOW(48)
-	MOV  R26,R30
-	RJMP _lcd_putchar
+	RET
 
-;OPTIMIZER ADDED SUBROUTINE, CALLED 2 TIMES, CODE SIZE REDUCTION:4 WORDS
+;OPTIMIZER ADDED SUBROUTINE, CALLED 4 TIMES, CODE SIZE REDUCTION:18 WORDS
 SUBOPT_0x1:
+	SUBI R30,LOW(-_seg_code)
+	SBCI R31,HIGH(-_seg_code)
+	LD   R26,Z
+	RCALL _output_segments
+	LDI  R26,LOW(2)
+	LDI  R27,0
+	JMP  _delay_ms
+
+;OPTIMIZER ADDED SUBROUTINE, CALLED 2 TIMES, CODE SIZE REDUCTION:1 WORDS
+SUBOPT_0x2:
+	LDD  R26,Y+1
 	CLR  R27
 	LDI  R30,LOW(10)
 	LDI  R31,HIGH(10)
 	CALL __MODW21
+	RET
+
+;OPTIMIZER ADDED SUBROUTINE, CALLED 2 TIMES, CODE SIZE REDUCTION:1 WORDS
+SUBOPT_0x3:
+	LD   R26,Y
+	LDI  R27,0
+	LDI  R30,LOW(10)
+	LDI  R31,HIGH(10)
+	CALL __DIVW21
+	RET
+
+;OPTIMIZER ADDED SUBROUTINE, CALLED 2 TIMES, CODE SIZE REDUCTION:1 WORDS
+SUBOPT_0x4:
+	LD   R26,Y
+	CLR  R27
+	LDI  R30,LOW(10)
+	LDI  R31,HIGH(10)
+	CALL __MODW21
+	RET
+
+;OPTIMIZER ADDED SUBROUTINE, CALLED 4 TIMES, CODE SIZE REDUCTION:3 WORDS
+SUBOPT_0x5:
 	SUBI R30,-LOW(48)
 	MOV  R26,R30
 	RJMP _lcd_putchar
 
 ;OPTIMIZER ADDED SUBROUTINE, CALLED 2 TIMES, CODE SIZE REDUCTION:1 WORDS
-SUBOPT_0x2:
+SUBOPT_0x6:
 	RCALL __lcd_write_data
 	LDI  R26,LOW(3)
 	LDI  R27,0
 	JMP  _delay_ms
 
 ;OPTIMIZER ADDED SUBROUTINE, CALLED 3 TIMES, CODE SIZE REDUCTION:7 WORDS
-SUBOPT_0x3:
+SUBOPT_0x7:
 	LDI  R26,LOW(48)
 	RCALL __lcd_write_nibble_G100
 	__DELAY_USW 200

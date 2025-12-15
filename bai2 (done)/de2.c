@@ -1,49 +1,58 @@
 /*
- * de2.c
- *
- * Created: 12/20/2024 6:21:19 PM
- * Author: truon
+ * de2_fixed.c
+ * Dieu khien dong co DC bang PWM
+ * Tang toc 10% -> 100%, moi giay tang 20%
  */
 
 #include <io.h>
 #include <delay.h>
-#include <alcd.h> 
-int curSpeed = 25;
-void adjustSpeed(int speed) {
-    OCR0 = 255 - speed;
+#include <alcd.h>
+
+/* ================= PWM ================= */
+void setSpeedPercent(unsigned char percent) {
+    if (percent > 100) percent = 100;
+    OCR0 = (percent * 255) / 100;   // Quy doi % -> PWM 8 bit
 }
 
-void speedUpdater() {
-    int newSpeed = curSpeed;
-    while(newSpeed < 255){
-        newSpeed = curSpeed + curSpeed / 5; 
-        if (newSpeed > 255) newSpeed = 255; 
-        curSpeed = newSpeed;
-        adjustSpeed(newSpeed); 
-        delay_ms(1000); 
-    }
-    adjustSpeed(255); 
-    delay_ms(2000); 
-    adjustSpeed(0); 
-}
-
-
+/* ================= MAIN ================= */
 void main(void)
 {
- // Please write your application code here  
-    DDRB.4 = 1;
-    ASSR=0<<AS0;
-    TCCR0=(1<<WGM00) | (1<<COM01) | (1<<COM00) | (0<<WGM01) | (1<<CS02) | (0<<CS01) | (0<<CS00);
-    TCNT0=0x00;
-    adjustSpeed(0);
-    lcd_init(16);  
-    lcd_clear(); 
-    lcd_gotoxy(1,0);  
-    lcd_putsf("Dang say ... "); 
-    speedUpdater();
+    unsigned char speed;
+
+    /* ===== Khoi tao PWM (Timer0) ===== */
+    DDRB.4 = 1;          // OC0 (PB4) output
+    ASSR = 0x00;         // Dung clock noi
+    TCCR0 = (1<<WGM00) | (1<<WGM01) |   // Fast PWM
+            (1<<COM01) |               // Non-inverting mode
+            (1<<CS02);                 // Prescaler 256
+    TCNT0 = 0x00;
+    setSpeedPercent(0);
+
+    /* ===== Khoi tao LCD ===== */
+    lcd_init(16);
     lcd_clear();
-    lcd_gotoxy(1,0);
-    lcd_putsf("Say xong ! ");
+
+    /* ===== Bat dong co ===== */
+    lcd_gotoxy(0,0);
+    lcd_putsf("Dang say...");
+
+    /* ===== Tang toc tu 10% -> 100% ===== */
+    for (speed = 10; speed <= 100; speed += 20) {
+        setSpeedPercent(speed);
+        delay_ms(1000);   // moi buoc cach nhau 1 giay
+    }
+
+    /* ===== Chay 100% trong 2 giay ===== */
     delay_ms(2000);
-    lcd_clear(); 
+
+    /* ===== Dung dong co ===== */
+    setSpeedPercent(0);
+
+    lcd_clear();
+    lcd_gotoxy(0,0);
+    lcd_putsf("Say xong!");
+
+    while (1) {
+        // dung chuong trinh tai day
+    }
 }

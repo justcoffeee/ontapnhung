@@ -1,11 +1,13 @@
 #include <io.h>
 #include <delay.h>
 #include <alcd.h>
+#include <eeprom.h>
 
 #define LEDR PORTD.4
 #define LEDG PORTD.5
 #define LEDLCD PORTD.7 
 #define RL1 PORTC.3
+
 int dem, x = 0, dem_1;
 
 int keypad[3][3] = {
@@ -14,6 +16,7 @@ int keypad[3][3] = {
     { '2','5','8' }
 };
 
+// ================= TIMER ISR =================
 interrupt [TIM0_OVF] void timer0_ovf_isr(void){
     TCNT0 = 0x06;
     if (x == 1) {
@@ -22,15 +25,9 @@ interrupt [TIM0_OVF] void timer0_ovf_isr(void){
             dem++;
             dem_1 = 0;
         }
-        if (dem == 100) {
-            LEDR = 1;
-        }
-        if (dem == 200) {
-            LEDR = 0;
-        }
-        if (dem == 300) {
-            LEDG = 1;
-        }
+        if (dem == 100) LEDR = 1;
+        if (dem == 200) LEDR = 0;
+        if (dem == 300) LEDG = 1;
         if (dem == 400) {
             LEDG = 0;
             dem = 0;
@@ -38,6 +35,7 @@ interrupt [TIM0_OVF] void timer0_ovf_isr(void){
     }
 }
 
+// ================= Ð?C PHÍM =================
 unsigned char BUTTON()
 {
     char a;
@@ -45,24 +43,24 @@ unsigned char BUTTON()
 
     for(j=0; j<3; j++)
     {
-        if(j==0) PORTF = 0b11111101; // PF1 = 0
-        if(j==1) PORTF = 0b11110111; // PF3 = 0
-        if(j==2) PORTF = 0b11011111; // PF5 = 0
+        if(j==0) PORTF = 0b11111101;
+        if(j==1) PORTF = 0b11110111;
+        if(j==2) PORTF = 0b11011111;
 
         delay_ms(10);
 
         for(i=0; i<3; i++)
         {
             if(i==0) {
-                a = PINF & 0x04; // PF2
+                a = PINF & 0x04;
                 if(a == 0) { delay_ms(150); return keypad[j][i]; }
             }
             if(i==1) {
-                a = PINF & 0x10; // PF4
+                a = PINF & 0x10;
                 if(a == 0) { delay_ms(150); return keypad[j][i]; }
             }
             if(i==2) {
-                a = PINF & 0x01; // PF0
+                a = PINF & 0x01;
                 if(a == 0) { delay_ms(150); return keypad[j][i]; }
             }
         }
@@ -71,9 +69,26 @@ unsigned char BUTTON()
     return 0;
 }
 
+// ================= LUU M?T KH?U M?C Ð?NH 108 =================
+void write_default_password() {
+    eeprom_write_byte(0, '1');
+    eeprom_write_byte(1, '0');
+    eeprom_write_byte(2, '8');
+}
+
+// ================= Ð?C M?T KH?U T? EEPROM =================
+void read_password(char *pass) {
+    pass[0] = eeprom_read_byte(0);
+    pass[1] = eeprom_read_byte(1);
+    pass[2] = eeprom_read_byte(2);
+    pass[3] = '\0';
+}
+
+// ================= MAIN =================
 void main(void)
 {
     char pass[4] = {0};
+    char stored_pass[4] = {0};
     int index;
     int solansai;
     unsigned char y;  
@@ -95,12 +110,20 @@ void main(void)
     solansai = 0;
     #asm("sei")
 
+    // ================= L?N Ð?U CH?Y: GHI M?T KH?U 108 =================
+    if (eeprom_read_byte(0) == 0xFF ||
+        eeprom_read_byte(1) == 0xFF ||
+        eeprom_read_byte(2) == 0xFF)
+    {
+        write_default_password();
+    }
+
 Start:
     if (solansai > 3) {
         x = 1;
         RL1 = 1;    
     }
-    
+
     lcd_clear();
     lcd_putsf("Nhap mat khau");
     delay_ms(1500);
@@ -131,14 +154,21 @@ Start:
             if(index == 3)
             {
                 pass[3] = '\0';
-
                 lcd_clear();
 
-                if(pass[0]=='1' && pass[1]=='0' && pass[2]=='8') {
+                // Ð?c m?t kh?u dã luu
+                read_password(stored_pass);
+
+                // So sánh
+                if(pass[0]==stored_pass[0] &&
+                   pass[1]==stored_pass[1] &&
+                   pass[2]==stored_pass[2])
+                {
                     lcd_putsf("Mat khau dung");
                     RL1 = 0;
                     solansai = 0;
-                } else {
+                } 
+                else {
                     lcd_putsf("Mat khau sai");
                     delay_ms(1000);
                     lcd_clear();
@@ -146,6 +176,7 @@ Start:
                     lcd_putsf("So lan sai ");
                     lcd_putchar(solansai + '0');
                 }
+
                 delay_ms(2000);
                 goto Start;
             }

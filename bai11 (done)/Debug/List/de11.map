@@ -22,12 +22,14 @@ FLASH Allocation [words]
 Function                                                                          Address   Size
 ------------------------------------------------------------------------------------------------
 timer0_ovf_isr                                                                    0x000A6     55
-BUTTON                                                                            0x000DD     86
-main                                                                              0x00133    137
-_lcd_write_nibble_G100                                                            0x001BC     37
-_lcd_write_data                                                                   0x001E1     12
-lcd_gotoxy                                                                        0x001ED     13
-lcd_clear                                                                         0x001FA     10
-lcd_putchar                                                                       0x00204     21
-lcd_putsf                                                                         0x00219     19
-lcd_init                                                                          0x0022C     44
+BUTTON                                                                            0x000DD     89
+write_default_password                                                            0x00136     16
+read_password                                                                     0x00146     31
+main                                                                              0x00165    166
+_lcd_write_nibble_G100                                                            0x0020B     37
+_lcd_write_data                                                                   0x00230     12
+lcd_gotoxy                                                                        0x0023C     13
+lcd_clear                                                                         0x00249     10
+lcd_putchar                                                                       0x00253     21
+lcd_putsf                                                                         0x00268     19
+lcd_init                                                                          0x0027B     44

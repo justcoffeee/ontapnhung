@@ -1,16 +1,14 @@
 
-AVRASM ver. 2.1.30  C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm Sun Dec 14 09:51:09 2025
+AVRASM ver. 2.1.30  C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm Mon Dec 15 20:01:33 2025
 
 C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm(1090): warning: Register r5 already defined by the .DEF directive
 C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm(1091): warning: Register r4 already defined by the .DEF directive
 C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm(1092): warning: Register r7 already defined by the .DEF directive
-C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm(1093): warning: Register r6 already defined by the .DEF directive
+C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm(1093): warning: Register r8 already defined by the .DEF directive
 C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm(1094): warning: Register r9 already defined by the .DEF directive
-C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm(1095): warning: Register r8 already defined by the .DEF directive
+C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm(1095): warning: Register r6 already defined by the .DEF directive
 C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm(1096): warning: Register r11 already defined by the .DEF directive
 C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm(1097): warning: Register r10 already defined by the .DEF directive
-C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm(1098): warning: Register r13 already defined by the .DEF directive
-C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm(1099): warning: Register r12 already defined by the .DEF directive
                  
                  
                  ;CodeVisionAVR C Compiler V3.12 Advanced
@@ -1104,13 +1102,11 @@ C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm(1099): warnin
                  	.DEF _hour=R5
                  	.DEF _minute=R4
                  	.DEF _second=R7
-                 	.DEF _d1=R6
-                 	.DEF _d2=R9
-                 	.DEF _d3=R8
-                 	.DEF _d4=R11
-                 	.DEF __lcd_x=R10
-                 	.DEF __lcd_y=R13
-                 	.DEF __lcd_maxx=R12
+                 	.DEF _i=R8
+                 	.DEF _i_msb=R9
+                 	.DEF __lcd_x=R6
+                 	.DEF __lcd_y=R11
+                 	.DEF __lcd_maxx=R10
                  
                  	.CSEG
                  	.ORG 0x00
@@ -1119,7 +1115,7 @@ C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm(1099): warnin
                  __START_OF_CODE:
                  
                  ;INTERRUPT VECTORS
-000000 940c 0070 	JMP  __RESET
+000000 940c 0074 	JMP  __RESET
 000002 940c 0000 	JMP  0x00
 000004 940c 0000 	JMP  0x00
 000006 940c 0000 	JMP  0x00
@@ -1178,108 +1174,112 @@ C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm(1099): warnin
 000055 206f
 000056 6163
 000057 6120
-000058 006e      	.DB  0x6F,0x20,0x63,0x61,0x20,0x61,0x6E,0x0
-000059 6843
-00005a 206f
-00005b 6163
-00005c 6120      	.DB  0x43,0x68,0x6F,0x20,0x63,0x61,0x20,0x61
-00005d 216e
-00005e 4400
-00005f 6e61
-000060 2067      	.DB  0x6E,0x21,0x0,0x44,0x61,0x6E,0x67,0x20
-000061 6863
-000062 2e6f
-000063 2e2e
-C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm(1157): warning: .cseg .db misalignment - padding zero byte
-000064 0000      	.DB  0x63,0x68,0x6F,0x2E,0x2E,0x2E,0x0
+000058 206e      	.DB  0x6F,0x20,0x63,0x61,0x20,0x61,0x6E,0x20
+000059 4300
+00005a 6f68
+00005b 6320
+00005c 2061      	.DB  0x0,0x43,0x68,0x6F,0x20,0x63,0x61,0x20
+00005d 6e61
+00005e 2021
+00005f 2020
+000060 4400      	.DB  0x61,0x6E,0x21,0x20,0x20,0x20,0x0,0x44
+000061 6e61
+000062 2067
+000063 6f64
+000064 2069      	.DB  0x61,0x6E,0x67,0x20,0x64,0x6F,0x69,0x20
+000065 6967
+000066 206f
+000067 6e61
+C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm(1156): warning: .cseg .db misalignment - padding zero byte
+000068 0000      	.DB  0x67,0x69,0x6F,0x20,0x61,0x6E,0x0
                  _0x2000003:
-000065 c080      	.DB  0x80,0xC0
+000069 c080      	.DB  0x80,0xC0
                  
                  __GLOBAL_INI_TBL:
-000066 0004      	.DW  0x04
-000067 0004      	.DW  0x04
-000068 008c      	.DW  __REG_VARS*2
+00006a 0004      	.DW  0x04
+00006b 0004      	.DW  0x04
+00006c 008c      	.DW  __REG_VARS*2
                  
-000069 000a      	.DW  0x0A
-00006a 0500      	.DW  _seg_code
-00006b 0090      	.DW  _0x3*2
+00006d 000a      	.DW  0x0A
+00006e 0500      	.DW  _seg_code
+00006f 0090      	.DW  _0x3*2
                  
-00006c 0002      	.DW  0x02
-00006d 050a      	.DW  __base_y_G100
-00006e 00ca      	.DW  _0x2000003*2
+000070 0002      	.DW  0x02
+000071 050a      	.DW  __base_y_G100
+000072 00d2      	.DW  _0x2000003*2
                  
                  _0xFFFFFFFF:
-00006f 0000      	.DW  0
+000073 0000      	.DW  0
                  
                  #define __GLOBAL_INI_TBL_PRESENT 1
                  
                  __RESET:
-000070 94f8      	CLI
-000071 27ee      	CLR  R30
-000072 bbec      	OUT  EECR,R30
+000074 94f8      	CLI
+000075 27ee      	CLR  R30
+000076 bbec      	OUT  EECR,R30
                  
                  ;INTERRUPT VECTORS ARE PLACED
                  ;AT THE START OF FLASH
-000073 e0f1      	LDI  R31,1
-000074 bff5      	OUT  MCUCR,R31
-000075 bfe5      	OUT  MCUCR,R30
-000076 93e0 006c 	STS  XMCRB,R30
+000077 e0f1      	LDI  R31,1
+000078 bff5      	OUT  MCUCR,R31
+000079 bfe5      	OUT  MCUCR,R30
+00007a 93e0 006c 	STS  XMCRB,R30
                  
                  ;CLEAR R2-R14
-000078 e08d      	LDI  R24,(14-2)+1
-000079 e0a2      	LDI  R26,2
-00007a 27bb      	CLR  R27
+00007c e08d      	LDI  R24,(14-2)+1
+00007d e0a2      	LDI  R26,2
+00007e 27bb      	CLR  R27
                  __CLEAR_REG:
-00007b 93ed      	ST   X+,R30
-00007c 958a      	DEC  R24
-00007d f7e9      	BRNE __CLEAR_REG
+00007f 93ed      	ST   X+,R30
+000080 958a      	DEC  R24
+000081 f7e9      	BRNE __CLEAR_REG
                  
                  ;CLEAR SRAM
-00007e e080      	LDI  R24,LOW(__CLEAR_SRAM_SIZE)
-00007f e190      	LDI  R25,HIGH(__CLEAR_SRAM_SIZE)
-000080 e0a0      	LDI  R26,LOW(__SRAM_START)
-000081 e0b1      	LDI  R27,HIGH(__SRAM_START)
+000082 e080      	LDI  R24,LOW(__CLEAR_SRAM_SIZE)
+000083 e190      	LDI  R25,HIGH(__CLEAR_SRAM_SIZE)
+000084 e0a0      	LDI  R26,LOW(__SRAM_START)
+000085 e0b1      	LDI  R27,HIGH(__SRAM_START)
                  __CLEAR_SRAM:
-000082 93ed      	ST   X+,R30
-000083 9701      	SBIW R24,1
-000084 f7e9      	BRNE __CLEAR_SRAM
+000086 93ed      	ST   X+,R30
+000087 9701      	SBIW R24,1
+000088 f7e9      	BRNE __CLEAR_SRAM
                  
                  ;GLOBAL VARIABLES INITIALIZATION
-000085 ecec      	LDI  R30,LOW(__GLOBAL_INI_TBL*2)
-000086 e0f0      	LDI  R31,HIGH(__GLOBAL_INI_TBL*2)
+000089 ede4      	LDI  R30,LOW(__GLOBAL_INI_TBL*2)
+00008a e0f0      	LDI  R31,HIGH(__GLOBAL_INI_TBL*2)
                  __GLOBAL_INI_NEXT:
-000087 9185      	LPM  R24,Z+
-000088 9195      	LPM  R25,Z+
-000089 9700      	SBIW R24,0
-00008a f061      	BREQ __GLOBAL_INI_END
-00008b 91a5      	LPM  R26,Z+
-00008c 91b5      	LPM  R27,Z+
-00008d 9005      	LPM  R0,Z+
-00008e 9015      	LPM  R1,Z+
-00008f 01bf      	MOVW R22,R30
-000090 01f0      	MOVW R30,R0
-                 __GLOBAL_INI_LOOP:
+00008b 9185      	LPM  R24,Z+
+00008c 9195      	LPM  R25,Z+
+00008d 9700      	SBIW R24,0
+00008e f061      	BREQ __GLOBAL_INI_END
+00008f 91a5      	LPM  R26,Z+
+000090 91b5      	LPM  R27,Z+
 000091 9005      	LPM  R0,Z+
-000092 920d      	ST   X+,R0
-000093 9701      	SBIW R24,1
-000094 f7e1      	BRNE __GLOBAL_INI_LOOP
-000095 01fb      	MOVW R30,R22
-000096 cff0      	RJMP __GLOBAL_INI_NEXT
+000092 9015      	LPM  R1,Z+
+000093 01bf      	MOVW R22,R30
+000094 01f0      	MOVW R30,R0
+                 __GLOBAL_INI_LOOP:
+000095 9005      	LPM  R0,Z+
+000096 920d      	ST   X+,R0
+000097 9701      	SBIW R24,1
+000098 f7e1      	BRNE __GLOBAL_INI_LOOP
+000099 01fb      	MOVW R30,R22
+00009a cff0      	RJMP __GLOBAL_INI_NEXT
                  __GLOBAL_INI_END:
                  
-000097 bf8b      	OUT  RAMPZ,R24
+00009b bf8b      	OUT  RAMPZ,R24
                  
                  ;HARDWARE STACK POINTER INITIALIZATION
-000098 efef      	LDI  R30,LOW(__SRAM_END-__HEAP_SIZE)
-000099 bfed      	OUT  SPL,R30
-00009a e1e0      	LDI  R30,HIGH(__SRAM_END-__HEAP_SIZE)
-00009b bfee      	OUT  SPH,R30
+00009c efef      	LDI  R30,LOW(__SRAM_END-__HEAP_SIZE)
+00009d bfed      	OUT  SPL,R30
+00009e e1e0      	LDI  R30,HIGH(__SRAM_END-__HEAP_SIZE)
+00009f bfee      	OUT  SPH,R30
                  
                  ;DATA STACK POINTER INITIALIZATION
-00009c e0c0      	LDI  R28,LOW(__SRAM_START+__DSTACK_SIZE)
-00009d e0d5      	LDI  R29,HIGH(__SRAM_START+__DSTACK_SIZE)
+0000a0 e0c0      	LDI  R28,LOW(__SRAM_START+__DSTACK_SIZE)
+0000a1 e0d5      	LDI  R29,HIGH(__SRAM_START+__DSTACK_SIZE)
                  
-00009e 940c 0126 	JMP  _main
+0000a2 940c 0143 	JMP  _main
                  
                  	.ESEG
                  	.ORG 0
@@ -1303,15 +1303,12 @@ C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm(1157): warnin
                  ;#include <delay.h>
                  ;#include <alcd.h>
                  ;
-                 ;unsigned char hour = 6;
+                 ;/* ===== TH?I GIAN GI? L?P ===== */
+                 ;unsigned char hour   = 6;
                  ;unsigned char minute = 59;
                  ;unsigned char second = 58;
-                 ;unsigned char d1;
-                 ;unsigned char d2;
-                 ;unsigned char d3;
-                 ;unsigned char d4;
-                 ;
-                 ;// B?ng mã cho LED 7 do?n (abcdefg)
+                 ;int i;
+                 ;/* ===== B?NG MÃ LED 7 ÐO?N (abcdefg) ===== */
                  ;unsigned char seg_code[10] = {
                  ;    0b0111111, // 0
                  ;    0b0000110, // 1
@@ -1327,389 +1324,385 @@ C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm(1157): warnin
                  
                  	.DSEG
                  ;
-                 ;// Xu?t d? li?u ra các do?n
-                 ;void output_segments(unsigned char code, unsigned char led) {
-                 ; 0000 001C void output_segments(unsigned char code, unsigned char led) {
+                 ;/* ===== XU?T MÃ ÐO?N ===== */
+                 ;void output_segments(unsigned char code) {
+                 ; 0000 0019 void output_segments(unsigned char code) {
                  
                  	.CSEG
                  _output_segments:
                  ; .FSTART _output_segments
-                 ; 0000 001D     if (led == 1) PORTF |= (1<<0);
-0000a0 93aa      	ST   -Y,R26
-                 ;	code -> Y+1
-                 ;	led -> Y+0
-0000a1 81a8      	LD   R26,Y
-0000a2 30a1      	CPI  R26,LOW(0x1)
-0000a3 f429      	BRNE _0x4
-0000a4 91e0 0062 	LDS  R30,98
-0000a6 60e1      	ORI  R30,1
-0000a7 93e0 0062 	STS  98,R30
-                 ; 0000 001E     if (led == 2) PORTF |= (1<<3);
+                 ; 0000 001A     if (code & (1<<0)) PORTF |= (1<<1); else PORTF &= ~(1<<1);
+0000a4 93aa      	ST   -Y,R26
+                 ;	code -> Y+0
+0000a5 81e8      	LD   R30,Y
+0000a6 70e1      	ANDI R30,LOW(0x1)
+0000a7 f021      	BREQ _0x4
+0000a8 91e0 0062 	LDS  R30,98
+0000aa 60e2      	ORI  R30,2
+0000ab c003      	RJMP _0x26
                  _0x4:
-0000a9 81a8      	LD   R26,Y
-0000aa 30a2      	CPI  R26,LOW(0x2)
-0000ab f429      	BRNE _0x5
 0000ac 91e0 0062 	LDS  R30,98
-0000ae 60e8      	ORI  R30,8
+0000ae 7fed      	ANDI R30,0xFD
+                 _0x26:
 0000af 93e0 0062 	STS  98,R30
-                 ; 0000 001F     if (led == 3) PORTF |= (1<<4);
-                 _0x5:
-0000b1 81a8      	LD   R26,Y
-0000b2 30a3      	CPI  R26,LOW(0x3)
-0000b3 f429      	BRNE _0x6
+                 ; 0000 001B     if (code & (1<<1)) PORTF |= (1<<5); else PORTF &= ~(1<<5);
+0000b1 81e8      	LD   R30,Y
+0000b2 70e2      	ANDI R30,LOW(0x2)
+0000b3 f021      	BREQ _0x6
 0000b4 91e0 0062 	LDS  R30,98
-0000b6 61e0      	ORI  R30,0x10
-0000b7 93e0 0062 	STS  98,R30
-                 ; 0000 0020     if (led == 4) PORTF |= (1<<6);
+0000b6 62e0      	ORI  R30,0x20
+0000b7 c003      	RJMP _0x27
                  _0x6:
-0000b9 81a8      	LD   R26,Y
-0000ba 30a4      	CPI  R26,LOW(0x4)
-0000bb f429      	BRNE _0x7
-0000bc 91e0 0062 	LDS  R30,98
-0000be 64e0      	ORI  R30,0x40
-0000bf 93e0 0062 	STS  98,R30
-                 ; 0000 0021     if (code & (1<<0)) PORTF |= (1<<1); else PORTF &= ~(1<<1); // a
-                 _0x7:
-0000c1 81e9      	LDD  R30,Y+1
-0000c2 70e1      	ANDI R30,LOW(0x1)
-0000c3 f021      	BREQ _0x8
-0000c4 91e0 0062 	LDS  R30,98
-0000c6 60e2      	ORI  R30,2
-0000c7 c003      	RJMP _0x2A
+0000b8 91e0 0062 	LDS  R30,98
+0000ba 7def      	ANDI R30,0xDF
+                 _0x27:
+0000bb 93e0 0062 	STS  98,R30
+                 ; 0000 001C     if (code & (1<<2)) PORTA |= (1<<7); else PORTA &= ~(1<<7);
+0000bd 81e8      	LD   R30,Y
+0000be 70e4      	ANDI R30,LOW(0x4)
+0000bf f011      	BREQ _0x8
+0000c0 9adf      	SBI  0x1B,7
+0000c1 c001      	RJMP _0x9
                  _0x8:
-0000c8 91e0 0062 	LDS  R30,98
-0000ca 7fed      	ANDI R30,0xFD
-                 _0x2A:
-0000cb 93e0 0062 	STS  98,R30
-                 ; 0000 0022     if (code & (1<<1)) PORTF |= (1<<5); else PORTF &= ~(1<<5); // b
-0000cd 81e9      	LDD  R30,Y+1
-0000ce 70e2      	ANDI R30,LOW(0x2)
-0000cf f021      	BREQ _0xA
-0000d0 91e0 0062 	LDS  R30,98
-0000d2 62e0      	ORI  R30,0x20
-0000d3 c003      	RJMP _0x2B
+0000c2 98df      	CBI  0x1B,7
+                 ; 0000 001D     if (code & (1<<3)) PORTD |= (1<<1); else PORTD &= ~(1<<1);
+                 _0x9:
+0000c3 81e8      	LD   R30,Y
+0000c4 70e8      	ANDI R30,LOW(0x8)
+0000c5 f011      	BREQ _0xA
+0000c6 9a91      	SBI  0x12,1
+0000c7 c001      	RJMP _0xB
                  _0xA:
-0000d4 91e0 0062 	LDS  R30,98
-0000d6 7def      	ANDI R30,0xDF
-                 _0x2B:
-0000d7 93e0 0062 	STS  98,R30
-                 ; 0000 0023     if (code & (1<<2)) PORTA |= (1<<7); else PORTA &= ~(1<<7); // c
-0000d9 81e9      	LDD  R30,Y+1
-0000da 70e4      	ANDI R30,LOW(0x4)
-0000db f011      	BREQ _0xC
-0000dc 9adf      	SBI  0x1B,7
-0000dd c001      	RJMP _0xD
+0000c8 9891      	CBI  0x12,1
+                 ; 0000 001E     if (code & (1<<4)) PORTD |= (1<<2); else PORTD &= ~(1<<2);
+                 _0xB:
+0000c9 81e8      	LD   R30,Y
+0000ca 71e0      	ANDI R30,LOW(0x10)
+0000cb f011      	BREQ _0xC
+0000cc 9a92      	SBI  0x12,2
+0000cd c001      	RJMP _0xD
                  _0xC:
-0000de 98df      	CBI  0x1B,7
-                 ; 0000 0024     if (code & (1<<3)) PORTD |= (1<<1); else PORTD &= ~(1<<1); // d
+0000ce 9892      	CBI  0x12,2
+                 ; 0000 001F     if (code & (1<<5)) PORTF |= (1<<2); else PORTF &= ~(1<<2);
                  _0xD:
-0000df 81e9      	LDD  R30,Y+1
-0000e0 70e8      	ANDI R30,LOW(0x8)
-0000e1 f011      	BREQ _0xE
-0000e2 9a91      	SBI  0x12,1
-0000e3 c001      	RJMP _0xF
+0000cf 81e8      	LD   R30,Y
+0000d0 72e0      	ANDI R30,LOW(0x20)
+0000d1 f021      	BREQ _0xE
+0000d2 91e0 0062 	LDS  R30,98
+0000d4 60e4      	ORI  R30,4
+0000d5 c003      	RJMP _0x28
                  _0xE:
-0000e4 9891      	CBI  0x12,1
-                 ; 0000 0025     if (code & (1<<4)) PORTD |= (1<<2); else PORTD &= ~(1<<2); // e
-                 _0xF:
-0000e5 81e9      	LDD  R30,Y+1
-0000e6 71e0      	ANDI R30,LOW(0x10)
-0000e7 f011      	BREQ _0x10
-0000e8 9a92      	SBI  0x12,2
-0000e9 c001      	RJMP _0x11
+0000d6 91e0 0062 	LDS  R30,98
+0000d8 7feb      	ANDI R30,0xFB
+                 _0x28:
+0000d9 93e0 0062 	STS  98,R30
+                 ; 0000 0020     if (code & (1<<6)) PORTD |= (1<<3); else PORTD &= ~(1<<3);
+0000db 81e8      	LD   R30,Y
+0000dc 74e0      	ANDI R30,LOW(0x40)
+0000dd f011      	BREQ _0x10
+0000de 9a93      	SBI  0x12,3
+0000df c001      	RJMP _0x11
                  _0x10:
-0000ea 9892      	CBI  0x12,2
-                 ; 0000 0026     if (code & (1<<5)) PORTF |= (1<<2); else PORTF &= ~(1<<2); // f
+0000e0 9893      	CBI  0x12,3
+                 ; 0000 0021 }
                  _0x11:
-0000eb 81e9      	LDD  R30,Y+1
-0000ec 72e0      	ANDI R30,LOW(0x20)
-0000ed f021      	BREQ _0x12
-0000ee 91e0 0062 	LDS  R30,98
-0000f0 60e4      	ORI  R30,4
-0000f1 c003      	RJMP _0x2C
-                 _0x12:
-0000f2 91e0 0062 	LDS  R30,98
-0000f4 7feb      	ANDI R30,0xFB
-                 _0x2C:
-0000f5 93e0 0062 	STS  98,R30
-                 ; 0000 0027     if (code & (1<<6)) PORTD |= (1<<3); else PORTD &= ~(1<<3); // g
-0000f7 81e9      	LDD  R30,Y+1
-0000f8 74e0      	ANDI R30,LOW(0x40)
-0000f9 f011      	BREQ _0x14
-0000fa 9a93      	SBI  0x12,3
-0000fb c001      	RJMP _0x15
-                 _0x14:
-0000fc 9893      	CBI  0x12,3
-                 ; 0000 0028 }
-                 _0x15:
-0000fd c0c0      	RJMP _0x2020002
+0000e1 c13d      	RJMP _0x2020001
                  ; .FEND
                  ;
-                 ;// Ch?n LED
+                 ;/* ===== CH?N LED ===== */
                  ;void select_digit(unsigned char pos) {
-                 ; 0000 002B void select_digit(unsigned char pos) {
-                 ; 0000 002C     PORTF &= ~((1<<0)|(1<<3)|(1<<4)|(1<<6)); // t?t h?t
+                 ; 0000 0024 void select_digit(unsigned char pos) {
+                 _select_digit:
+                 ; .FSTART _select_digit
+                 ; 0000 0025     PORTF &= ~((1<<0)|(1<<3)|(1<<4)|(1<<6));
+0000e2 93aa      	ST   -Y,R26
                  ;	pos -> Y+0
-                 ; 0000 002D     switch(pos) {
-                 ; 0000 002E         case 1: PORTF |= (1<<0); break; // LED1
-                 ; 0000 002F         case 2: PORTF |= (1<<3); break; // LED2
-                 ; 0000 0030         case 3: PORTF |= (1<<4); break; // LED3
-                 ; 0000 0031         case 4: PORTF |= (1<<6); break; // LED4
-                 ; 0000 0032     }
-                 ; 0000 0033 }
+0000e3 91e0 0062 	LDS  R30,98
+0000e5 7ae6      	ANDI R30,LOW(0xA6)
+0000e6 93e0 0062 	STS  98,R30
+                 ; 0000 0026     if(pos==1) PORTF |= (1<<0);
+0000e8 81a8      	LD   R26,Y
+0000e9 30a1      	CPI  R26,LOW(0x1)
+0000ea f429      	BRNE _0x12
+0000eb 91e0 0062 	LDS  R30,98
+0000ed 60e1      	ORI  R30,1
+0000ee 93e0 0062 	STS  98,R30
+                 ; 0000 0027     if(pos==2) PORTF |= (1<<3);
+                 _0x12:
+0000f0 81a8      	LD   R26,Y
+0000f1 30a2      	CPI  R26,LOW(0x2)
+0000f2 f429      	BRNE _0x13
+0000f3 91e0 0062 	LDS  R30,98
+0000f5 60e8      	ORI  R30,8
+0000f6 93e0 0062 	STS  98,R30
+                 ; 0000 0028     if(pos==3) PORTF |= (1<<4);
+                 _0x13:
+0000f8 81a8      	LD   R26,Y
+0000f9 30a3      	CPI  R26,LOW(0x3)
+0000fa f429      	BRNE _0x14
+0000fb 91e0 0062 	LDS  R30,98
+0000fd 61e0      	ORI  R30,0x10
+0000fe 93e0 0062 	STS  98,R30
+                 ; 0000 0029     if(pos==4) PORTF |= (1<<6);
+                 _0x14:
+000100 81a8      	LD   R26,Y
+000101 30a4      	CPI  R26,LOW(0x4)
+000102 f429      	BRNE _0x15
+000103 91e0 0062 	LDS  R30,98
+000105 64e0      	ORI  R30,0x40
+000106 93e0 0062 	STS  98,R30
+                 ; 0000 002A }
+                 _0x15:
+000108 c116      	RJMP _0x2020001
+                 ; .FEND
                  ;
-                 ;// Hi?n th? HHMM tinh
+                 ;/* ===== HI?N TH? LED 7 ÐO?N HH:MM ===== */
                  ;void display_time_led(unsigned char h, unsigned char m) {
-                 ; 0000 0036 void display_time_led(unsigned char h, unsigned char m) {
-                 ; 0000 0037     unsigned char d1 = h / 10;   // ch? s? hàng ch?c gi?
-                 ; 0000 0038     unsigned char d2 = h % 10;   // ch? s? hàng don v? gi?
-                 ; 0000 0039     unsigned char d3 = m / 10;   // ch? s? hàng ch?c phút
-                 ; 0000 003A     unsigned char d4 = m % 10;   // ch? s? hàng don v? phút
-                 ; 0000 003B 
-                 ; 0000 003C     // Hi?n th? l?n lu?t 4 ch? s?
-                 ; 0000 003D     output_segments(seg_code[d1], 1);  // LED1: gi? hàng ch?c
-                 ;	h -> Y+5
-                 ;	m -> Y+4
-                 ;	d1 -> R17
-                 ;	d2 -> R16
-                 ;	d3 -> R19
-                 ;	d4 -> R18
-                 ; 0000 003E     delay_ms(2);
-                 ; 0000 003F 
-                 ; 0000 0040     output_segments(seg_code[d2], 2);  // LED2: gi? hàng don v?
-                 ; 0000 0041     delay_ms(2);
-                 ; 0000 0042 
-                 ; 0000 0043     output_segments(seg_code[d3], 3);  // LED3: phút hàng ch?c
-                 ; 0000 0044     delay_ms(2);
-                 ; 0000 0045 
-                 ; 0000 0046     output_segments(seg_code[d4], 4);  // LED4: phút hàng don v?
-                 ; 0000 0047     delay_ms(2);
-                 ; 0000 0048 }
-                 ;
-                 ;
-                 ;// LCD
-                 ;void lcd_print_time(unsigned char h, unsigned char m) {
-                 ; 0000 004C void lcd_print_time(unsigned char h, unsigned char m) {
-                 _lcd_print_time:
-                 ; .FSTART _lcd_print_time
-                 ; 0000 004D     lcd_gotoxy(0,0);
-0000fe 93aa      	ST   -Y,R26
+                 ; 0000 002D void display_time_led(unsigned char h, unsigned char m) {
+                 _display_time_led:
+                 ; .FSTART _display_time_led
+                 ; 0000 002E     select_digit(1);
+000109 93aa      	ST   -Y,R26
                  ;	h -> Y+1
                  ;	m -> Y+0
-0000ff e0e0      	LDI  R30,LOW(0)
-000100 93ea      	ST   -Y,R30
-000101 e0a0      	LDI  R26,LOW(0)
-000102 d0b0      	RCALL _lcd_gotoxy
-                 ; 0000 004E     lcd_putsf("Time: ");
+00010a e0a1      	LDI  R26,LOW(1)
+00010b dfd6      	RCALL _select_digit
+                 ; 0000 002F     output_segments(seg_code[h/10]);
+00010c d114      	RCALL SUBOPT_0x0
+00010d d11a      	RCALL SUBOPT_0x1
+                 ; 0000 0030     delay_ms(2);
+                 ; 0000 0031 
+                 ; 0000 0032     select_digit(2);
+00010e e0a2      	LDI  R26,LOW(2)
+00010f dfd2      	RCALL _select_digit
+                 ; 0000 0033     output_segments(seg_code[h%10]);
+000110 d11f      	RCALL SUBOPT_0x2
+000111 d116      	RCALL SUBOPT_0x1
+                 ; 0000 0034     delay_ms(2);
+                 ; 0000 0035 
+                 ; 0000 0036     select_digit(3);
+000112 e0a3      	LDI  R26,LOW(3)
+000113 dfce      	RCALL _select_digit
+                 ; 0000 0037     output_segments(seg_code[m/10]);
+000114 d122      	RCALL SUBOPT_0x3
+000115 d112      	RCALL SUBOPT_0x1
+                 ; 0000 0038     delay_ms(2);
+                 ; 0000 0039 
+                 ; 0000 003A     select_digit(4);
+000116 e0a4      	LDI  R26,LOW(4)
+000117 dfca      	RCALL _select_digit
+                 ; 0000 003B     output_segments(seg_code[m%10]);
+000118 d125      	RCALL SUBOPT_0x4
+000119 d10e      	RCALL SUBOPT_0x1
+                 ; 0000 003C     delay_ms(2);
+                 ; 0000 003D }
+00011a c0a6      	RJMP _0x2020002
+                 ; .FEND
+                 ;
+                 ;/* ===== HI?N TH? LCD ===== */
+                 ;void lcd_show_time(unsigned char h, unsigned char m) {
+                 ; 0000 0040 void lcd_show_time(unsigned char h, unsigned char m) {
+                 _lcd_show_time:
+                 ; .FSTART _lcd_show_time
+                 ; 0000 0041     lcd_gotoxy(0,0);
+00011b 93aa      	ST   -Y,R26
+                 ;	h -> Y+1
+                 ;	m -> Y+0
+00011c e0e0      	LDI  R30,LOW(0)
+00011d 93ea      	ST   -Y,R30
+00011e e0a0      	LDI  R26,LOW(0)
+00011f d096      	RCALL _lcd_gotoxy
+                 ; 0000 0042     lcd_putsf("Time: ");
                 +
-000103 e9aa     +LDI R26 , LOW ( 2 * _0x0 + ( 0 ) )
-000104 e0b0     +LDI R27 , HIGH ( 2 * _0x0 + ( 0 ) )
+000120 e9aa     +LDI R26 , LOW ( 2 * _0x0 + ( 0 ) )
+000121 e0b0     +LDI R27 , HIGH ( 2 * _0x0 + ( 0 ) )
                  	__POINTW2FN _0x0,0
-000105 d0d9      	RCALL _lcd_putsf
-                 ; 0000 004F     lcd_putchar(h/10 + '0');
-000106 81a9      	LDD  R26,Y+1
-000107 d116      	RCALL SUBOPT_0x0
-                 ; 0000 0050     lcd_putchar(h%10 + '0');
-000108 81a9      	LDD  R26,Y+1
-000109 d11c      	RCALL SUBOPT_0x1
-                 ; 0000 0051     lcd_putchar(':');
-00010a e3aa      	LDI  R26,LOW(58)
-00010b d0be      	RCALL _lcd_putchar
-                 ; 0000 0052     lcd_putchar(m/10 + '0');
-00010c 81a8      	LD   R26,Y
-00010d d110      	RCALL SUBOPT_0x0
-                 ; 0000 0053     lcd_putchar(m%10 + '0');
-00010e 81a8      	LD   R26,Y
-00010f d116      	RCALL SUBOPT_0x1
-                 ; 0000 0054 }
-000110 c0ad      	RJMP _0x2020002
+000122 d0bf      	RCALL _lcd_putsf
+                 ; 0000 0043     lcd_putchar(h/10 + '0');
+000123 d0fd      	RCALL SUBOPT_0x0
+000124 d120      	RCALL SUBOPT_0x5
+                 ; 0000 0044     lcd_putchar(h%10 + '0');
+000125 d10a      	RCALL SUBOPT_0x2
+000126 d11e      	RCALL SUBOPT_0x5
+                 ; 0000 0045     lcd_putchar(':');
+000127 e3aa      	LDI  R26,LOW(58)
+000128 d0a4      	RCALL _lcd_putchar
+                 ; 0000 0046     lcd_putchar(m/10 + '0');
+000129 d10d      	RCALL SUBOPT_0x3
+00012a d11a      	RCALL SUBOPT_0x5
+                 ; 0000 0047     lcd_putchar(m%10 + '0');
+00012b d112      	RCALL SUBOPT_0x4
+00012c d118      	RCALL SUBOPT_0x5
+                 ; 0000 0048 }
+00012d c093      	RJMP _0x2020002
                  ; .FEND
                  ;
-                 ;void lcd_countdown(unsigned char s) {
-                 ; 0000 0056 void lcd_countdown(unsigned char s) {
-                 _lcd_countdown:
-                 ; .FSTART _lcd_countdown
-                 ; 0000 0057     lcd_gotoxy(0,1);
-000111 93aa      	ST   -Y,R26
+                 ;void lcd_show_countdown(unsigned char s) {
+                 ; 0000 004A void lcd_show_countdown(unsigned char s) {
+                 _lcd_show_countdown:
+                 ; .FSTART _lcd_show_countdown
+                 ; 0000 004B     lcd_gotoxy(0,1);
+00012e 93aa      	ST   -Y,R26
                  ;	s -> Y+0
-000112 e0e0      	LDI  R30,LOW(0)
-000113 93ea      	ST   -Y,R30
-000114 e0a1      	LDI  R26,LOW(1)
-000115 d09d      	RCALL _lcd_gotoxy
-                 ; 0000 0058     if (s > 0) {
-000116 81a8      	LD   R26,Y
-000117 30a1      	CPI  R26,LOW(0x1)
-000118 f048      	BRLO _0x1D
-                 ; 0000 0059         lcd_putsf("Con ");
+00012f e0e0      	LDI  R30,LOW(0)
+000130 93ea      	ST   -Y,R30
+000131 e0a1      	LDI  R26,LOW(1)
+000132 d083      	RCALL _lcd_gotoxy
+                 ; 0000 004C     if (s > 0) {
+000133 81a8      	LD   R26,Y
+000134 30a1      	CPI  R26,LOW(0x1)
+000135 f048      	BRLO _0x16
+                 ; 0000 004D         lcd_putsf("Con ");
                 +
-000119 eaa1     +LDI R26 , LOW ( 2 * _0x0 + ( 7 ) )
-00011a e0b0     +LDI R27 , HIGH ( 2 * _0x0 + ( 7 ) )
+000136 eaa1     +LDI R26 , LOW ( 2 * _0x0 + ( 7 ) )
+000137 e0b0     +LDI R27 , HIGH ( 2 * _0x0 + ( 7 ) )
                  	__POINTW2FN _0x0,7
-00011b d0c3      	RCALL _lcd_putsf
-                 ; 0000 005A         lcd_putchar(s + '0');
-00011c 81a8      	LD   R26,Y
-00011d 5da0      	SUBI R26,-LOW(48)
-00011e d0ab      	RCALL _lcd_putchar
-                 ; 0000 005B         lcd_putsf("s cho ca an");
+000138 d0a9      	RCALL _lcd_putsf
+                 ; 0000 004E         lcd_putchar(s + '0');
+000139 81a8      	LD   R26,Y
+00013a 5da0      	SUBI R26,-LOW(48)
+00013b d091      	RCALL _lcd_putchar
+                 ; 0000 004F         lcd_putsf("s cho ca an ");
                 +
-00011f eaa6     +LDI R26 , LOW ( 2 * _0x0 + ( 12 ) )
-000120 e0b0     +LDI R27 , HIGH ( 2 * _0x0 + ( 12 ) )
+00013c eaa6     +LDI R26 , LOW ( 2 * _0x0 + ( 12 ) )
+00013d e0b0     +LDI R27 , HIGH ( 2 * _0x0 + ( 12 ) )
                  	__POINTW2FN _0x0,12
-000121 c002      	RJMP _0x2E
-                 ; 0000 005C     } else {
-                 _0x1D:
-                 ; 0000 005D         lcd_putsf("Cho ca an!");
+00013e c002      	RJMP _0x29
+                 ; 0000 0050     } else {
+                 _0x16:
+                 ; 0000 0051         lcd_putsf("Cho ca an!   ");
                 +
-000122 eba2     +LDI R26 , LOW ( 2 * _0x0 + ( 24 ) )
-000123 e0b0     +LDI R27 , HIGH ( 2 * _0x0 + ( 24 ) )
-                 	__POINTW2FN _0x0,24
-                 _0x2E:
-000124 d0ba      	RCALL _lcd_putsf
-                 ; 0000 005E     }
-                 ; 0000 005F }
-000125 c0f6      	RJMP _0x2020001
+00013f eba3     +LDI R26 , LOW ( 2 * _0x0 + ( 25 ) )
+000140 e0b0     +LDI R27 , HIGH ( 2 * _0x0 + ( 25 ) )
+                 	__POINTW2FN _0x0,25
+                 _0x29:
+000141 d0a0      	RCALL _lcd_putsf
+                 ; 0000 0052     }
+                 ; 0000 0053 }
+000142 c0dc      	RJMP _0x2020001
                  ; .FEND
                  ;
+                 ;/* ===== MAIN ===== */
                  ;void main(void) {
-                 ; 0000 0061 void main(void) {
+                 ; 0000 0056 void main(void) {
                  _main:
                  ; .FSTART _main
-                 ; 0000 0062     lcd_init(16);
-000126 e1a0      	LDI  R26,LOW(16)
-000127 d0ca      	RCALL _lcd_init
-                 ; 0000 0063     lcd_clear();
-000128 d097      	RCALL _lcd_clear
-                 ; 0000 0064 
-                 ; 0000 0065     DDRF = 0xFF;
-000129 efef      	LDI  R30,LOW(255)
-00012a 93e0 0061 	STS  97,R30
-                 ; 0000 0066     DDRA |= (1<<7);
-00012c 9ad7      	SBI  0x1A,7
-                 ; 0000 0067     DDRD |= (1<<1)|(1<<2)|(1<<3);
-00012d b3e1      	IN   R30,0x11
-00012e 60ee      	ORI  R30,LOW(0xE)
-00012f bbe1      	OUT  0x11,R30
+                 ; 0000 0057 
+                 ; 0000 0058     lcd_init(16);
+000143 e1a0      	LDI  R26,LOW(16)
+000144 d0b0      	RCALL _lcd_init
+                 ; 0000 0059     lcd_clear();
+000145 d07d      	RCALL _lcd_clear
+                 ; 0000 005A 
+                 ; 0000 005B     DDRF = 0xFF;
+000146 efef      	LDI  R30,LOW(255)
+000147 93e0 0061 	STS  97,R30
+                 ; 0000 005C     DDRA |= (1<<7);
+000149 9ad7      	SBI  0x1A,7
+                 ; 0000 005D     DDRD |= (1<<1)|(1<<2)|(1<<3);
+00014a b3e1      	IN   R30,0x11
+00014b 60ee      	ORI  R30,LOW(0xE)
+00014c bbe1      	OUT  0x11,R30
+                 ; 0000 005E 
+                 ; 0000 005F     while(1) {
+                 _0x18:
+                 ; 0000 0060 
+                 ; 0000 0061         /* Quét LED liên t?c */
+                 ; 0000 0062         for(i=0;i<125;i++) {
+00014d 2488      	CLR  R8
+00014e 2499      	CLR  R9
+                 _0x1C:
+00014f e7ed      	LDI  R30,LOW(125)
+000150 e0f0      	LDI  R31,HIGH(125)
+000151 168e      	CP   R8,R30
+000152 069f      	CPC  R9,R31
+000153 f43c      	BRGE _0x1D
+                 ; 0000 0063             display_time_led(hour, minute);
+000154 925a      	ST   -Y,R5
+000155 2da4      	MOV  R26,R4
+000156 dfb2      	RCALL _display_time_led
+                 ; 0000 0064         }
+000157 01f4      	MOVW R30,R8
+000158 9631      	ADIW R30,1
+000159 014f      	MOVW R8,R30
+00015a cff4      	RJMP _0x1C
+                 _0x1D:
+                 ; 0000 0065 
+                 ; 0000 0066         /* Hi?n th? LCD */
+                 ; 0000 0067         lcd_show_time(hour, minute);
+00015b 925a      	ST   -Y,R5
+00015c 2da4      	MOV  R26,R4
+00015d dfbd      	RCALL _lcd_show_time
                  ; 0000 0068 
-                 ; 0000 0069     while(1) {
+                 ; 0000 0069         if(hour==7 && minute==0 && second<=2)
+00015e e0e7      	LDI  R30,LOW(7)
+00015f 15e5      	CP   R30,R5
+000160 f429      	BRNE _0x1F
+000161 2044      	TST  R4
+000162 f419      	BRNE _0x1F
+000163 e0e2      	LDI  R30,LOW(2)
+000164 15e7      	CP   R30,R7
+000165 f408      	BRSH _0x20
                  _0x1F:
-                 ; 0000 006A         lcd_print_time(hour, minute);
-000130 925a      	ST   -Y,R5
-000131 2da4      	MOV  R26,R4
-000132 dfcb      	RCALL _lcd_print_time
-                 ; 0000 006B         if (hour == 7 && minute == 0 && second <= 2) {
-000133 e0e7      	LDI  R30,LOW(7)
-000134 15e5      	CP   R30,R5
-000135 f429      	BRNE _0x23
-000136 2044      	TST  R4
-000137 f419      	BRNE _0x23
-000138 e0e2      	LDI  R30,LOW(2)
-000139 15e7      	CP   R30,R7
-00013a f408      	BRSH _0x24
-                 _0x23:
-00013b c003      	RJMP _0x22
-                 _0x24:
-                 ; 0000 006C             lcd_countdown(second);
-00013c 2da7      	MOV  R26,R7
-00013d dfd3      	RCALL _lcd_countdown
-                 ; 0000 006D         } else {
-00013e c007      	RJMP _0x25
-                 _0x22:
-                 ; 0000 006E             lcd_gotoxy(0,1);
-00013f e0e0      	LDI  R30,LOW(0)
-000140 93ea      	ST   -Y,R30
-000141 e0a1      	LDI  R26,LOW(1)
-000142 d070      	RCALL _lcd_gotoxy
-                 ; 0000 006F             lcd_putsf("Dang cho...");
+000166 c003      	RJMP _0x1E
+                 _0x20:
+                 ; 0000 006A             lcd_show_countdown(second);
+000167 2da7      	MOV  R26,R7
+000168 dfc5      	RCALL _lcd_show_countdown
+                 ; 0000 006B         else {
+000169 c007      	RJMP _0x21
+                 _0x1E:
+                 ; 0000 006C             lcd_gotoxy(0,1);
+00016a e0e0      	LDI  R30,LOW(0)
+00016b 93ea      	ST   -Y,R30
+00016c e0a1      	LDI  R26,LOW(1)
+00016d d048      	RCALL _lcd_gotoxy
+                 ; 0000 006D             lcd_putsf("Dang doi gio an");
                 +
-000143 ebad     +LDI R26 , LOW ( 2 * _0x0 + ( 35 ) )
-000144 e0b0     +LDI R27 , HIGH ( 2 * _0x0 + ( 35 ) )
-                 	__POINTW2FN _0x0,35
-000145 d099      	RCALL _lcd_putsf
-                 ; 0000 0070         }
+00016e eca1     +LDI R26 , LOW ( 2 * _0x0 + ( 39 ) )
+00016f e0b0     +LDI R27 , HIGH ( 2 * _0x0 + ( 39 ) )
+                 	__POINTW2FN _0x0,39
+000170 d071      	RCALL _lcd_putsf
+                 ; 0000 006E         }
+                 _0x21:
+                 ; 0000 006F 
+                 ; 0000 0070         /* C?p nh?t th?i gian */
+                 ; 0000 0071         delay_ms(1000);
+000171 eea8      	LDI  R26,LOW(1000)
+000172 e0b3      	LDI  R27,HIGH(1000)
+000173 940e 0254 	CALL _delay_ms
+                 ; 0000 0072         second++;
+000175 9473      	INC  R7
+                 ; 0000 0073         if(second==60) {
+000176 e3ec      	LDI  R30,LOW(60)
+000177 15e7      	CP   R30,R7
+000178 f451      	BRNE _0x22
+                 ; 0000 0074             second=0;
+000179 2477      	CLR  R7
+                 ; 0000 0075             minute++;
+00017a 9443      	INC  R4
+                 ; 0000 0076             if(minute==60) {
+00017b 15e4      	CP   R30,R4
+00017c f431      	BRNE _0x23
+                 ; 0000 0077                 minute=0;
+00017d 2444      	CLR  R4
+                 ; 0000 0078                 hour++;
+00017e 9453      	INC  R5
+                 ; 0000 0079                 if(hour==24) hour=0;
+00017f e1e8      	LDI  R30,LOW(24)
+000180 15e5      	CP   R30,R5
+000181 f409      	BRNE _0x24
+000182 2455      	CLR  R5
+                 ; 0000 007A             }
+                 _0x24:
+                 ; 0000 007B         }
+                 _0x23:
+                 ; 0000 007C     }
+                 _0x22:
+000183 cfc9      	RJMP _0x18
+                 ; 0000 007D }
                  _0x25:
-                 ; 0000 0071 
-                 ; 0000 0072         d1 = hour / 10;   // ch? s? hàng ch?c gi?
-000146 2da5      	MOV  R26,R5
-000147 e0b0      	LDI  R27,0
-000148 e0ea      	LDI  R30,LOW(10)
-000149 e0f0      	LDI  R31,HIGH(10)
-00014a 940e 025b 	CALL __DIVW21
-00014c 2e6e      	MOV  R6,R30
-                 ; 0000 0073         d2 = hour % 10;   // ch? s? hàng don v? gi?
-00014d 2da5      	MOV  R26,R5
-00014e 27bb      	CLR  R27
-00014f e0ea      	LDI  R30,LOW(10)
-000150 e0f0      	LDI  R31,HIGH(10)
-000151 940e 0260 	CALL __MODW21
-000153 2e9e      	MOV  R9,R30
-                 ; 0000 0074         d3 = minute / 10;   // ch? s? hàng ch?c phút
-000154 2da4      	MOV  R26,R4
-000155 e0b0      	LDI  R27,0
-000156 e0ea      	LDI  R30,LOW(10)
-000157 e0f0      	LDI  R31,HIGH(10)
-000158 940e 025b 	CALL __DIVW21
-00015a 2e8e      	MOV  R8,R30
-                 ; 0000 0075         d4 = minute % 10;   // ch? s? hàng don v? phút
-00015b 2da4      	MOV  R26,R4
-00015c 27bb      	CLR  R27
-00015d e0ea      	LDI  R30,LOW(10)
-00015e e0f0      	LDI  R31,HIGH(10)
-00015f 940e 0260 	CALL __MODW21
-000161 2ebe      	MOV  R11,R30
-                 ; 0000 0076 
-                 ; 0000 0077         output_segments(d1, d1);
-000162 926a      	ST   -Y,R6
-000163 2da6      	MOV  R26,R6
-000164 df3b      	RCALL _output_segments
-                 ; 0000 0078         output_segments(d2, d2);
-000165 929a      	ST   -Y,R9
-000166 2da9      	MOV  R26,R9
-000167 df38      	RCALL _output_segments
-                 ; 0000 0079         output_segments(d3, d3);
-000168 928a      	ST   -Y,R8
-000169 2da8      	MOV  R26,R8
-00016a df35      	RCALL _output_segments
-                 ; 0000 007A         output_segments(d4, d4);
-00016b 92ba      	ST   -Y,R11
-00016c 2dab      	MOV  R26,R11
-00016d df32      	RCALL _output_segments
-                 ; 0000 007B 
-                 ; 0000 007C         delay_ms(1000);
-00016e eea8      	LDI  R26,LOW(1000)
-00016f e0b3      	LDI  R27,HIGH(1000)
-000170 940e 023a 	CALL _delay_ms
-                 ; 0000 007D         second++;
-000172 9473      	INC  R7
-                 ; 0000 007E         if (second == 60) {
-000173 e3ec      	LDI  R30,LOW(60)
-000174 15e7      	CP   R30,R7
-000175 f451      	BRNE _0x26
-                 ; 0000 007F             second = 0;
-000176 2477      	CLR  R7
-                 ; 0000 0080             minute++;
-000177 9443      	INC  R4
-                 ; 0000 0081             if (minute == 60) {
-000178 15e4      	CP   R30,R4
-000179 f431      	BRNE _0x27
-                 ; 0000 0082                 minute = 0;
-00017a 2444      	CLR  R4
-                 ; 0000 0083                 hour++;
-00017b 9453      	INC  R5
-                 ; 0000 0084                 if (hour == 24) hour = 0;
-00017c e1e8      	LDI  R30,LOW(24)
-00017d 15e5      	CP   R30,R5
-00017e f409      	BRNE _0x28
-00017f 2455      	CLR  R5
-                 ; 0000 0085             }
-                 _0x28:
-                 ; 0000 0086         }
-                 _0x27:
-                 ; 0000 0087     }
-                 _0x26:
-000180 cfaf      	RJMP _0x1F
-                 ; 0000 0088 }
-                 _0x29:
-000181 cfff      	RJMP _0x29
+000184 cfff      	RJMP _0x25
                  ; .FEND
                  	#ifndef __SLEEP_DEFINED__
                  	#endif
@@ -1719,211 +1712,211 @@ C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm(1157): warnin
                  	.CSEG
                  __lcd_write_nibble_G100:
                  ; .FSTART __lcd_write_nibble_G100
-000182 93aa      	ST   -Y,R26
-000183 81e8      	LD   R30,Y
-000184 71e0      	ANDI R30,LOW(0x10)
-000185 f011      	BREQ _0x2000004
-000186 9adb      	SBI  0x1B,3
-000187 c001      	RJMP _0x2000005
+000185 93aa      	ST   -Y,R26
+000186 81e8      	LD   R30,Y
+000187 71e0      	ANDI R30,LOW(0x10)
+000188 f011      	BREQ _0x2000004
+000189 9adb      	SBI  0x1B,3
+00018a c001      	RJMP _0x2000005
                  _0x2000004:
-000188 98db      	CBI  0x1B,3
+00018b 98db      	CBI  0x1B,3
                  _0x2000005:
-000189 81e8      	LD   R30,Y
-00018a 72e0      	ANDI R30,LOW(0x20)
-00018b f011      	BREQ _0x2000006
-00018c 9adc      	SBI  0x1B,4
-00018d c001      	RJMP _0x2000007
+00018c 81e8      	LD   R30,Y
+00018d 72e0      	ANDI R30,LOW(0x20)
+00018e f011      	BREQ _0x2000006
+00018f 9adc      	SBI  0x1B,4
+000190 c001      	RJMP _0x2000007
                  _0x2000006:
-00018e 98dc      	CBI  0x1B,4
+000191 98dc      	CBI  0x1B,4
                  _0x2000007:
-00018f 81e8      	LD   R30,Y
-000190 74e0      	ANDI R30,LOW(0x40)
-000191 f011      	BREQ _0x2000008
-000192 9add      	SBI  0x1B,5
-000193 c001      	RJMP _0x2000009
+000192 81e8      	LD   R30,Y
+000193 74e0      	ANDI R30,LOW(0x40)
+000194 f011      	BREQ _0x2000008
+000195 9add      	SBI  0x1B,5
+000196 c001      	RJMP _0x2000009
                  _0x2000008:
-000194 98dd      	CBI  0x1B,5
+000197 98dd      	CBI  0x1B,5
                  _0x2000009:
-000195 81e8      	LD   R30,Y
-000196 78e0      	ANDI R30,LOW(0x80)
-000197 f011      	BREQ _0x200000A
-000198 9ade      	SBI  0x1B,6
-000199 c001      	RJMP _0x200000B
+000198 81e8      	LD   R30,Y
+000199 78e0      	ANDI R30,LOW(0x80)
+00019a f011      	BREQ _0x200000A
+00019b 9ade      	SBI  0x1B,6
+00019c c001      	RJMP _0x200000B
                  _0x200000A:
-00019a 98de      	CBI  0x1B,6
+00019d 98de      	CBI  0x1B,6
                  _0x200000B:
                 +
-00019b e08d     +LDI R24 , LOW ( 13 )
+00019e e08d     +LDI R24 , LOW ( 13 )
                 +__DELAY_USB_LOOP :
-00019c 958a     +DEC R24
-00019d f7f1     +BRNE __DELAY_USB_LOOP
+00019f 958a     +DEC R24
+0001a0 f7f1     +BRNE __DELAY_USB_LOOP
                  	__DELAY_USB 13
-00019e 9ada      	SBI  0x1B,2
+0001a1 9ada      	SBI  0x1B,2
                 +
-00019f e08d     +LDI R24 , LOW ( 13 )
+0001a2 e08d     +LDI R24 , LOW ( 13 )
                 +__DELAY_USB_LOOP :
-0001a0 958a     +DEC R24
-0001a1 f7f1     +BRNE __DELAY_USB_LOOP
+0001a3 958a     +DEC R24
+0001a4 f7f1     +BRNE __DELAY_USB_LOOP
                  	__DELAY_USB 13
-0001a2 98da      	CBI  0x1B,2
+0001a5 98da      	CBI  0x1B,2
                 +
-0001a3 e08d     +LDI R24 , LOW ( 13 )
+0001a6 e08d     +LDI R24 , LOW ( 13 )
                 +__DELAY_USB_LOOP :
-0001a4 958a     +DEC R24
-0001a5 f7f1     +BRNE __DELAY_USB_LOOP
+0001a7 958a     +DEC R24
+0001a8 f7f1     +BRNE __DELAY_USB_LOOP
                  	__DELAY_USB 13
-0001a6 c075      	RJMP _0x2020001
+0001a9 c075      	RJMP _0x2020001
                  ; .FEND
                  __lcd_write_data:
                  ; .FSTART __lcd_write_data
-0001a7 93aa      	ST   -Y,R26
-0001a8 81a8      	LD   R26,Y
-0001a9 dfd8      	RCALL __lcd_write_nibble_G100
-0001aa 81e8          ld    r30,y
-0001ab 95e2          swap  r30
-0001ac 83e8          st    y,r30
-0001ad 81a8      	LD   R26,Y
-0001ae dfd3      	RCALL __lcd_write_nibble_G100
+0001aa 93aa      	ST   -Y,R26
+0001ab 81a8      	LD   R26,Y
+0001ac dfd8      	RCALL __lcd_write_nibble_G100
+0001ad 81e8          ld    r30,y
+0001ae 95e2          swap  r30
+0001af 83e8          st    y,r30
+0001b0 81a8      	LD   R26,Y
+0001b1 dfd3      	RCALL __lcd_write_nibble_G100
                 +
-0001af e885     +LDI R24 , LOW ( 133 )
+0001b2 e885     +LDI R24 , LOW ( 133 )
                 +__DELAY_USB_LOOP :
-0001b0 958a     +DEC R24
-0001b1 f7f1     +BRNE __DELAY_USB_LOOP
+0001b3 958a     +DEC R24
+0001b4 f7f1     +BRNE __DELAY_USB_LOOP
                  	__DELAY_USB 133
-0001b2 c069      	RJMP _0x2020001
+0001b5 c069      	RJMP _0x2020001
                  ; .FEND
                  _lcd_gotoxy:
                  ; .FSTART _lcd_gotoxy
-0001b3 93aa      	ST   -Y,R26
-0001b4 81e8      	LD   R30,Y
-0001b5 e0f0      	LDI  R31,0
-0001b6 5fe6      	SUBI R30,LOW(-__base_y_G100)
-0001b7 4ffa      	SBCI R31,HIGH(-__base_y_G100)
-0001b8 81e0      	LD   R30,Z
-0001b9 81a9      	LDD  R26,Y+1
-0001ba 0fae      	ADD  R26,R30
-0001bb dfeb      	RCALL __lcd_write_data
-0001bc 80a9      	LDD  R10,Y+1
-0001bd 80d8      	LDD  R13,Y+0
+0001b6 93aa      	ST   -Y,R26
+0001b7 81e8      	LD   R30,Y
+0001b8 e0f0      	LDI  R31,0
+0001b9 5fe6      	SUBI R30,LOW(-__base_y_G100)
+0001ba 4ffa      	SBCI R31,HIGH(-__base_y_G100)
+0001bb 81e0      	LD   R30,Z
+0001bc 81a9      	LDD  R26,Y+1
+0001bd 0fae      	ADD  R26,R30
+0001be dfeb      	RCALL __lcd_write_data
+0001bf 8069      	LDD  R6,Y+1
+0001c0 80b8      	LDD  R11,Y+0
                  _0x2020002:
-0001be 9622      	ADIW R28,2
-0001bf 9508      	RET
+0001c1 9622      	ADIW R28,2
+0001c2 9508      	RET
                  ; .FEND
                  _lcd_clear:
                  ; .FSTART _lcd_clear
-0001c0 e0a2      	LDI  R26,LOW(2)
-0001c1 d06c      	RCALL SUBOPT_0x2
-0001c2 e0ac      	LDI  R26,LOW(12)
-0001c3 dfe3      	RCALL __lcd_write_data
-0001c4 e0a1      	LDI  R26,LOW(1)
-0001c5 d068      	RCALL SUBOPT_0x2
-0001c6 e0e0      	LDI  R30,LOW(0)
-0001c7 2ede      	MOV  R13,R30
-0001c8 2eae      	MOV  R10,R30
-0001c9 9508      	RET
+0001c3 e0a2      	LDI  R26,LOW(2)
+0001c4 d083      	RCALL SUBOPT_0x6
+0001c5 e0ac      	LDI  R26,LOW(12)
+0001c6 dfe3      	RCALL __lcd_write_data
+0001c7 e0a1      	LDI  R26,LOW(1)
+0001c8 d07f      	RCALL SUBOPT_0x6
+0001c9 e0e0      	LDI  R30,LOW(0)
+0001ca 2ebe      	MOV  R11,R30
+0001cb 2e6e      	MOV  R6,R30
+0001cc 9508      	RET
                  ; .FEND
                  _lcd_putchar:
                  ; .FSTART _lcd_putchar
-0001ca 93aa      	ST   -Y,R26
-0001cb 81a8      	LD   R26,Y
-0001cc 30aa      	CPI  R26,LOW(0xA)
-0001cd f011      	BREQ _0x2000011
-0001ce 14ac      	CP   R10,R12
-0001cf f048      	BRLO _0x2000010
+0001cd 93aa      	ST   -Y,R26
+0001ce 81a8      	LD   R26,Y
+0001cf 30aa      	CPI  R26,LOW(0xA)
+0001d0 f011      	BREQ _0x2000011
+0001d1 146a      	CP   R6,R10
+0001d2 f048      	BRLO _0x2000010
                  _0x2000011:
-0001d0 e0e0      	LDI  R30,LOW(0)
-0001d1 93ea      	ST   -Y,R30
-0001d2 94d3      	INC  R13
-0001d3 2dad      	MOV  R26,R13
-0001d4 dfde      	RCALL _lcd_gotoxy
-0001d5 81a8      	LD   R26,Y
-0001d6 30aa      	CPI  R26,LOW(0xA)
-0001d7 f409      	BRNE _0x2000013
-0001d8 c043      	RJMP _0x2020001
+0001d3 e0e0      	LDI  R30,LOW(0)
+0001d4 93ea      	ST   -Y,R30
+0001d5 94b3      	INC  R11
+0001d6 2dab      	MOV  R26,R11
+0001d7 dfde      	RCALL _lcd_gotoxy
+0001d8 81a8      	LD   R26,Y
+0001d9 30aa      	CPI  R26,LOW(0xA)
+0001da f409      	BRNE _0x2000013
+0001db c043      	RJMP _0x2020001
                  _0x2000013:
                  _0x2000010:
-0001d9 94a3      	INC  R10
-0001da 9ad8      	SBI  0x1B,0
-0001db 81a8      	LD   R26,Y
-0001dc dfca      	RCALL __lcd_write_data
-0001dd 98d8      	CBI  0x1B,0
-0001de c03d      	RJMP _0x2020001
+0001dc 9463      	INC  R6
+0001dd 9ad8      	SBI  0x1B,0
+0001de 81a8      	LD   R26,Y
+0001df dfca      	RCALL __lcd_write_data
+0001e0 98d8      	CBI  0x1B,0
+0001e1 c03d      	RJMP _0x2020001
                  ; .FEND
                  _lcd_putsf:
                  ; .FSTART _lcd_putsf
-0001df 93ba      	ST   -Y,R27
-0001e0 93aa      	ST   -Y,R26
-0001e1 931a      	ST   -Y,R17
+0001e2 93ba      	ST   -Y,R27
+0001e3 93aa      	ST   -Y,R26
+0001e4 931a      	ST   -Y,R17
                  _0x2000017:
-0001e2 81e9      	LDD  R30,Y+1
-0001e3 81fa      	LDD  R31,Y+1+1
-0001e4 9631      	ADIW R30,1
-0001e5 83e9      	STD  Y+1,R30
-0001e6 83fa      	STD  Y+1+1,R31
-0001e7 9731      	SBIW R30,1
-0001e8 91e4      	LPM  R30,Z
-0001e9 2f1e      	MOV  R17,R30
-0001ea 30e0      	CPI  R30,0
-0001eb f019      	BREQ _0x2000019
-0001ec 2fa1      	MOV  R26,R17
-0001ed dfdc      	RCALL _lcd_putchar
-0001ee cff3      	RJMP _0x2000017
+0001e5 81e9      	LDD  R30,Y+1
+0001e6 81fa      	LDD  R31,Y+1+1
+0001e7 9631      	ADIW R30,1
+0001e8 83e9      	STD  Y+1,R30
+0001e9 83fa      	STD  Y+1+1,R31
+0001ea 9731      	SBIW R30,1
+0001eb 91e4      	LPM  R30,Z
+0001ec 2f1e      	MOV  R17,R30
+0001ed 30e0      	CPI  R30,0
+0001ee f019      	BREQ _0x2000019
+0001ef 2fa1      	MOV  R26,R17
+0001f0 dfdc      	RCALL _lcd_putchar
+0001f1 cff3      	RJMP _0x2000017
                  _0x2000019:
-0001ef 8118      	LDD  R17,Y+0
-0001f0 9623      	ADIW R28,3
-0001f1 9508      	RET
+0001f2 8118      	LDD  R17,Y+0
+0001f3 9623      	ADIW R28,3
+0001f4 9508      	RET
                  ; .FEND
                  _lcd_init:
                  ; .FSTART _lcd_init
-0001f2 93aa      	ST   -Y,R26
-0001f3 9ad3      	SBI  0x1A,3
-0001f4 9ad4      	SBI  0x1A,4
-0001f5 9ad5      	SBI  0x1A,5
-0001f6 9ad6      	SBI  0x1A,6
-0001f7 9ad2      	SBI  0x1A,2
-0001f8 9ad0      	SBI  0x1A,0
-0001f9 9ad1      	SBI  0x1A,1
-0001fa 98da      	CBI  0x1B,2
-0001fb 98d8      	CBI  0x1B,0
-0001fc 98d9      	CBI  0x1B,1
-0001fd 80c8      	LDD  R12,Y+0
-0001fe 81e8      	LD   R30,Y
-0001ff 58e0      	SUBI R30,-LOW(128)
+0001f5 93aa      	ST   -Y,R26
+0001f6 9ad3      	SBI  0x1A,3
+0001f7 9ad4      	SBI  0x1A,4
+0001f8 9ad5      	SBI  0x1A,5
+0001f9 9ad6      	SBI  0x1A,6
+0001fa 9ad2      	SBI  0x1A,2
+0001fb 9ad0      	SBI  0x1A,0
+0001fc 9ad1      	SBI  0x1A,1
+0001fd 98da      	CBI  0x1B,2
+0001fe 98d8      	CBI  0x1B,0
+0001ff 98d9      	CBI  0x1B,1
+000200 80a8      	LDD  R10,Y+0
+000201 81e8      	LD   R30,Y
+000202 58e0      	SUBI R30,-LOW(128)
                 +
-000200 93e0 050c+STS __base_y_G100 + ( 2 ) , R30
+000203 93e0 050c+STS __base_y_G100 + ( 2 ) , R30
                  	__PUTB1MN __base_y_G100,2
-000202 81e8      	LD   R30,Y
-000203 54e0      	SUBI R30,-LOW(192)
+000205 81e8      	LD   R30,Y
+000206 54e0      	SUBI R30,-LOW(192)
                 +
-000204 93e0 050d+STS __base_y_G100 + ( 3 ) , R30
+000207 93e0 050d+STS __base_y_G100 + ( 3 ) , R30
                  	__PUTB1MN __base_y_G100,3
-000206 e1a4      	LDI  R26,LOW(20)
-000207 e0b0      	LDI  R27,0
-000208 940e 023a 	CALL _delay_ms
-00020a d028      	RCALL SUBOPT_0x3
-00020b d027      	RCALL SUBOPT_0x3
-00020c d026      	RCALL SUBOPT_0x3
-00020d e2a0      	LDI  R26,LOW(32)
-00020e df73      	RCALL __lcd_write_nibble_G100
+000209 e1a4      	LDI  R26,LOW(20)
+00020a e0b0      	LDI  R27,0
+00020b 940e 0254 	CALL _delay_ms
+00020d d03f      	RCALL SUBOPT_0x7
+00020e d03e      	RCALL SUBOPT_0x7
+00020f d03d      	RCALL SUBOPT_0x7
+000210 e2a0      	LDI  R26,LOW(32)
+000211 df73      	RCALL __lcd_write_nibble_G100
                 +
-00020f ec88     +LDI R24 , LOW ( 200 )
-000210 e090     +LDI R25 , HIGH ( 200 )
+000212 ec88     +LDI R24 , LOW ( 200 )
+000213 e090     +LDI R25 , HIGH ( 200 )
                 +__DELAY_USW_LOOP :
-000211 9701     +SBIW R24 , 1
-000212 f7f1     +BRNE __DELAY_USW_LOOP
+000214 9701     +SBIW R24 , 1
+000215 f7f1     +BRNE __DELAY_USW_LOOP
                  	__DELAY_USW 200
-000213 e2a8      	LDI  R26,LOW(40)
-000214 df92      	RCALL __lcd_write_data
-000215 e0a4      	LDI  R26,LOW(4)
-000216 df90      	RCALL __lcd_write_data
-000217 e8a5      	LDI  R26,LOW(133)
-000218 df8e      	RCALL __lcd_write_data
-000219 e0a6      	LDI  R26,LOW(6)
-00021a df8c      	RCALL __lcd_write_data
-00021b dfa4      	RCALL _lcd_clear
+000216 e2a8      	LDI  R26,LOW(40)
+000217 df92      	RCALL __lcd_write_data
+000218 e0a4      	LDI  R26,LOW(4)
+000219 df90      	RCALL __lcd_write_data
+00021a e8a5      	LDI  R26,LOW(133)
+00021b df8e      	RCALL __lcd_write_data
+00021c e0a6      	LDI  R26,LOW(6)
+00021d df8c      	RCALL __lcd_write_data
+00021e dfa4      	RCALL _lcd_clear
                  _0x2020001:
-00021c 9621      	ADIW R28,1
-00021d 9508      	RET
+00021f 9621      	ADIW R28,1
+000220 9508      	RET
                  ; .FEND
                  
                  	.DSEG
@@ -1933,138 +1926,170 @@ C:\Code\School\Nhung\DanhSachOnTap\bai8 (done)\Debug\List\bai8.asm(1157): warnin
 00050a           	.BYTE 0x4
                  
                  	.CSEG
-                 ;OPTIMIZER ADDED SUBROUTINE, CALLED 2 TIMES, CODE SIZE REDUCTION:4 WORDS
+                 ;OPTIMIZER ADDED SUBROUTINE, CALLED 2 TIMES, CODE SIZE REDUCTION:1 WORDS
                  SUBOPT_0x0:
-00021e e0b0      	LDI  R27,0
-00021f e0ea      	LDI  R30,LOW(10)
-000220 e0f0      	LDI  R31,HIGH(10)
-000221 940e 025b 	CALL __DIVW21
-000223 5de0      	SUBI R30,-LOW(48)
-000224 2fae      	MOV  R26,R30
-000225 cfa4      	RJMP _lcd_putchar
+000221 81a9      	LDD  R26,Y+1
+000222 e0b0      	LDI  R27,0
+000223 e0ea      	LDI  R30,LOW(10)
+000224 e0f0      	LDI  R31,HIGH(10)
+000225 940e 0275 	CALL __DIVW21
+000227 9508      	RET
                  
-                 ;OPTIMIZER ADDED SUBROUTINE, CALLED 2 TIMES, CODE SIZE REDUCTION:4 WORDS
+                 ;OPTIMIZER ADDED SUBROUTINE, CALLED 4 TIMES, CODE SIZE REDUCTION:18 WORDS
                  SUBOPT_0x1:
-000226 27bb      	CLR  R27
-000227 e0ea      	LDI  R30,LOW(10)
-000228 e0f0      	LDI  R31,HIGH(10)
-000229 940e 0260 	CALL __MODW21
-00022b 5de0      	SUBI R30,-LOW(48)
-00022c 2fae      	MOV  R26,R30
-00022d cf9c      	RJMP _lcd_putchar
+000228 50e0      	SUBI R30,LOW(-_seg_code)
+000229 4ffb      	SBCI R31,HIGH(-_seg_code)
+00022a 81a0      	LD   R26,Z
+00022b de78      	RCALL _output_segments
+00022c e0a2      	LDI  R26,LOW(2)
+00022d e0b0      	LDI  R27,0
+00022e 940c 0254 	JMP  _delay_ms
                  
                  ;OPTIMIZER ADDED SUBROUTINE, CALLED 2 TIMES, CODE SIZE REDUCTION:1 WORDS
                  SUBOPT_0x2:
-00022e df78      	RCALL __lcd_write_data
-00022f e0a3      	LDI  R26,LOW(3)
-000230 e0b0      	LDI  R27,0
-000231 940c 023a 	JMP  _delay_ms
+000230 81a9      	LDD  R26,Y+1
+000231 27bb      	CLR  R27
+000232 e0ea      	LDI  R30,LOW(10)
+000233 e0f0      	LDI  R31,HIGH(10)
+000234 940e 027a 	CALL __MODW21
+000236 9508      	RET
+                 
+                 ;OPTIMIZER ADDED SUBROUTINE, CALLED 2 TIMES, CODE SIZE REDUCTION:1 WORDS
+                 SUBOPT_0x3:
+000237 81a8      	LD   R26,Y
+000238 e0b0      	LDI  R27,0
+000239 e0ea      	LDI  R30,LOW(10)
+00023a e0f0      	LDI  R31,HIGH(10)
+00023b 940e 0275 	CALL __DIVW21
+00023d 9508      	RET
+                 
+                 ;OPTIMIZER ADDED SUBROUTINE, CALLED 2 TIMES, CODE SIZE REDUCTION:1 WORDS
+                 SUBOPT_0x4:
+00023e 81a8      	LD   R26,Y
+00023f 27bb      	CLR  R27
+000240 e0ea      	LDI  R30,LOW(10)
+000241 e0f0      	LDI  R31,HIGH(10)
+000242 940e 027a 	CALL __MODW21
+000244 9508      	RET
+                 
+                 ;OPTIMIZER ADDED SUBROUTINE, CALLED 4 TIMES, CODE SIZE REDUCTION:3 WORDS
+                 SUBOPT_0x5:
+000245 5de0      	SUBI R30,-LOW(48)
+000246 2fae      	MOV  R26,R30
+000247 cf85      	RJMP _lcd_putchar
+                 
+                 ;OPTIMIZER ADDED SUBROUTINE, CALLED 2 TIMES, CODE SIZE REDUCTION:1 WORDS
+                 SUBOPT_0x6:
+000248 df61      	RCALL __lcd_write_data
+000249 e0a3      	LDI  R26,LOW(3)
+00024a e0b0      	LDI  R27,0
+00024b 940c 0254 	JMP  _delay_ms
                  
                  ;OPTIMIZER ADDED SUBROUTINE, CALLED 3 TIMES, CODE SIZE REDUCTION:7 WORDS
-                 SUBOPT_0x3:
-000233 e3a0      	LDI  R26,LOW(48)
-000234 df4d      	RCALL __lcd_write_nibble_G100
+                 SUBOPT_0x7:
+00024d e3a0      	LDI  R26,LOW(48)
+00024e df36      	RCALL __lcd_write_nibble_G100
                 +
-000235 ec88     +LDI R24 , LOW ( 200 )
-000236 e090     +LDI R25 , HIGH ( 200 )
+00024f ec88     +LDI R24 , LOW ( 200 )
+000250 e090     +LDI R25 , HIGH ( 200 )
                 +__DELAY_USW_LOOP :
-000237 9701     +SBIW R24 , 1
-000238 f7f1     +BRNE __DELAY_USW_LOOP
+000251 9701     +SBIW R24 , 1
+000252 f7f1     +BRNE __DELAY_USW_LOOP
                  	__DELAY_USW 200
-000239 9508      	RET
+000253 9508      	RET
                  
                  
                  	.CSEG
                  _delay_ms:
-00023a 9610      	adiw r26,0
-00023b f039      	breq __delay_ms1
+000254 9610      	adiw r26,0
+000255 f039      	breq __delay_ms1
                  __delay_ms0:
                 +
-00023c ed80     +LDI R24 , LOW ( 0x7D0 )
-00023d e097     +LDI R25 , HIGH ( 0x7D0 )
+000256 ed80     +LDI R24 , LOW ( 0x7D0 )
+000257 e097     +LDI R25 , HIGH ( 0x7D0 )
                 +__DELAY_USW_LOOP :
-00023e 9701     +SBIW R24 , 1
-00023f f7f1     +BRNE __DELAY_USW_LOOP
+000258 9701     +SBIW R24 , 1
+000259 f7f1     +BRNE __DELAY_USW_LOOP
                  	__DELAY_USW 0x7D0
-000240 95a8      	wdr
-000241 9711      	sbiw r26,1
-000242 f7c9      	brne __delay_ms0
+00025a 95a8      	wdr
+00025b 9711      	sbiw r26,1
+00025c f7c9      	brne __delay_ms0
                  __delay_ms1:
-000243 9508      	ret
+00025d 9508      	ret
                  
                  __ANEGW1:
-000244 95f1      	NEG  R31
-000245 95e1      	NEG  R30
-000246 40f0      	SBCI R31,0
-000247 9508      	RET
+00025e 95f1      	NEG  R31
+00025f 95e1      	NEG  R30
+000260 40f0      	SBCI R31,0
+000261 9508      	RET
                  
                  __DIVW21U:
-000248 2400      	CLR  R0
-000249 2411      	CLR  R1
-00024a e190      	LDI  R25,16
+000262 2400      	CLR  R0
+000263 2411      	CLR  R1
+000264 e190      	LDI  R25,16
                  __DIVW21U1:
-00024b 0faa      	LSL  R26
-00024c 1fbb      	ROL  R27
-00024d 1c00      	ROL  R0
-00024e 1c11      	ROL  R1
-00024f 1a0e      	SUB  R0,R30
-000250 0a1f      	SBC  R1,R31
-000251 f418      	BRCC __DIVW21U2
-000252 0e0e      	ADD  R0,R30
-000253 1e1f      	ADC  R1,R31
-000254 c001      	RJMP __DIVW21U3
+000265 0faa      	LSL  R26
+000266 1fbb      	ROL  R27
+000267 1c00      	ROL  R0
+000268 1c11      	ROL  R1
+000269 1a0e      	SUB  R0,R30
+00026a 0a1f      	SBC  R1,R31
+00026b f418      	BRCC __DIVW21U2
+00026c 0e0e      	ADD  R0,R30
+00026d 1e1f      	ADC  R1,R31
+00026e c001      	RJMP __DIVW21U3
                  __DIVW21U2:
-000255 60a1      	SBR  R26,1
+00026f 60a1      	SBR  R26,1
                  __DIVW21U3:
-000256 959a      	DEC  R25
-000257 f799      	BRNE __DIVW21U1
-000258 01fd      	MOVW R30,R26
-000259 01d0      	MOVW R26,R0
-00025a 9508      	RET
+000270 959a      	DEC  R25
+000271 f799      	BRNE __DIVW21U1
+000272 01fd      	MOVW R30,R26
+000273 01d0      	MOVW R26,R0
+000274 9508      	RET
                  
                  __DIVW21:
-00025b d012      	RCALL __CHKSIGNW
-00025c dfeb      	RCALL __DIVW21U
-00025d f40e      	BRTC __DIVW211
-00025e dfe5      	RCALL __ANEGW1
+000275 d012      	RCALL __CHKSIGNW
+000276 dfeb      	RCALL __DIVW21U
+000277 f40e      	BRTC __DIVW211
+000278 dfe5      	RCALL __ANEGW1
                  __DIVW211:
-00025f 9508      	RET
+000279 9508      	RET
                  
                  __MODW21:
-000260 94e8      	CLT
-000261 ffb7      	SBRS R27,7
-000262 c004      	RJMP __MODW211
-000263 95a0      	COM  R26
-000264 95b0      	COM  R27
-000265 9611      	ADIW R26,1
-000266 9468      	SET
+00027a 94e8      	CLT
+00027b ffb7      	SBRS R27,7
+00027c c004      	RJMP __MODW211
+00027d 95a0      	COM  R26
+00027e 95b0      	COM  R27
+00027f 9611      	ADIW R26,1
+000280 9468      	SET
                  __MODW211:
-000267 fdf7      	SBRC R31,7
-000268 dfdb      	RCALL __ANEGW1
-000269 dfde      	RCALL __DIVW21U
-00026a 01fd      	MOVW R30,R26
-00026b f40e      	BRTC __MODW212
-00026c dfd7      	RCALL __ANEGW1
+000281 fdf7      	SBRC R31,7
+000282 dfdb      	RCALL __ANEGW1
+000283 dfde      	RCALL __DIVW21U
+000284 01fd      	MOVW R30,R26
+000285 f40e      	BRTC __MODW212
+000286 dfd7      	RCALL __ANEGW1
                  __MODW212:
-00026d 9508      	RET
+000287 9508      	RET
                  
                  __CHKSIGNW:
-00026e 94e8      	CLT
-00026f fff7      	SBRS R31,7
-000270 c002      	RJMP __CHKSW1
-000271 dfd2      	RCALL __ANEGW1
-000272 9468      	SET
+000288 94e8      	CLT
+000289 fff7      	SBRS R31,7
+00028a c002      	RJMP __CHKSW1
+00028b dfd2      	RCALL __ANEGW1
+00028c 9468      	SET
                  __CHKSW1:
-000273 ffb7      	SBRS R27,7
-000274 c006      	RJMP __CHKSW2
-000275 95a0      	COM  R26
-000276 95b0      	COM  R27
-000277 9611      	ADIW R26,1
-000278 f800      	BLD  R0,0
-000279 9403      	INC  R0
-00027a fa00      	BST  R0,0
+00028d ffb7      	SBRS R27,7
+00028e c006      	RJMP __CHKSW2
+00028f 95a0      	COM  R26
+000290 95b0      	COM  R27
+000291 9611      	ADIW R26,1
+000292 f800      	BLD  R0,0
+000293 9403      	INC  R0
+000294 fa00      	BST  R0,0
                  __CHKSW2:
-00027b 9508      	RET
+000295 9508      	RET
                  
                  ;END OF CODE MARKER
                  __END_OF_CODE:
@@ -2085,41 +2110,41 @@ counted separately from r26..r31 here.
 .dseg memory usage only counts static data declared with .byte
 
 ATmega128 register use summary:
-r0 :  12 r1 :   5 r2 :   0 r3 :   0 r4 :   7 r5 :   7 r6 :   3 r7 :   5 
-r8 :   3 r9 :   3 r10:   4 r11:   3 r12:   2 r13:   4 r14:   0 r15:   0 
+r0 :  12 r1 :   5 r2 :   0 r3 :   0 r4 :   6 r5 :   6 r6 :   4 r7 :   5 
+r8 :   4 r9 :   2 r10:   2 r11:   4 r12:   0 r13:   0 r14:   0 r15:   0 
 r16:   0 r17:   4 r18:   0 r19:   0 r20:   0 r21:   0 r22:   2 r23:   0 
-r24:  22 r25:   7 r26:  84 r27:  23 r28:   4 r29:   1 r30: 127 r31:  19 
-x  :   3 y  :  60 z  :   9 
-Registers used: 25 out of 35 (71.4%)
+r24:  22 r25:   7 r26:  84 r27:  22 r28:   4 r29:   1 r30: 128 r31:  20 
+x  :   3 y  :  59 z  :  10 
+Registers used: 23 out of 35 (65.7%)
 
 ATmega128 instruction use summary:
 .lds  :   0 .lds.l:   0 .sts  :   0 .sts.l:   0 adc   :   1 add   :   2 
-adiw  :   7 and   :   0 andi  :  14 asr   :   0 bclr  :   0 bld   :   1 
+adiw  :   8 and   :   0 andi  :  15 asr   :   0 bclr  :   0 bld   :   1 
 brbc  :   0 brbs  :   0 brcc  :   1 brcs  :   0 break :   0 breq  :  15 
-brge  :   0 brhc  :   0 brhs  :   0 brid  :   0 brie  :   0 brlo  :   2 
+brge  :   1 brhc  :   0 brhs  :   0 brid  :   0 brie  :   0 brlo  :   2 
 brlt  :   0 brmi  :   0 brne  :  22 brpl  :   0 brsh  :   1 brtc  :   2 
-brts  :   0 brvc  :   0 brvs  :   0 bset  :   0 bst   :   1 call  :   8 
+brts  :   0 brvc  :   0 brvs  :   0 bset  :   0 bst   :   1 call  :   6 
 cbi   :  13 cbr   :   0 clc   :   0 clh   :   0 cli   :   1 cln   :   0 
-clr   :  10 cls   :   0 clt   :   2 clv   :   0 clz   :   0 com   :   4 
-cp    :   6 cpc   :   0 cpi   :   8 cpse  :   0 dec   :   6 des   :   0 
+clr   :  11 cls   :   0 clt   :   2 clv   :   0 clz   :   0 com   :   4 
+cp    :   7 cpc   :   1 cpi   :   8 cpse  :   0 dec   :   6 des   :   0 
 elpm  :   0 eor   :   0 fmul  :   0 fmuls :   0 fmulsu:   0 icall :   0 
-ijmp  :   0 in    :   1 inc   :   6 jmp   :  37 ld    :  22 ldd   :  16 
-ldi   :  80 lds   :  10 lpm   :   9 lsl   :   1 lsr   :   0 mov   :  21 
-movw  :   6 mul   :   0 muls  :   0 mulsu :   0 neg   :   2 nop   :   0 
-or    :   0 ori   :   8 out   :   7 pop   :   0 push  :   0 rcall :  48 
-ret   :  11 reti  :   0 rjmp  :  31 rol   :   3 ror   :   0 sbc   :   1 
-sbci  :   2 sbi   :  18 sbic  :   0 sbis  :   0 sbiw  :   8 sbr   :   1 
+ijmp  :   0 in    :   1 inc   :   6 jmp   :  38 ld    :  30 ldd   :   9 
+ldi   :  83 lds   :  11 lpm   :   9 lsl   :   1 lsr   :   0 mov   :   9 
+movw  :   8 mul   :   0 muls  :   0 mulsu :   0 neg   :   2 nop   :   0 
+or    :   0 ori   :   8 out   :   7 pop   :   0 push  :   0 rcall :  62 
+ret   :  15 reti  :   0 rjmp  :  33 rol   :   3 ror   :   0 sbc   :   1 
+sbci  :   3 sbi   :  18 sbic  :   0 sbis  :   0 sbiw  :   8 sbr   :   1 
 sbrc  :   1 sbrs  :   3 sec   :   0 seh   :   0 sei   :   0 sen   :   0 
 ser   :   0 ses   :   0 set   :   2 sev   :   0 sez   :   0 sleep :   0 
-spm   :   0 st    :  24 std   :   2 sts   :  11 sub   :   1 subi  :   6 
+spm   :   0 st    :  23 std   :   2 sts   :  12 sub   :   1 subi  :   6 
 swap  :   1 tst   :   1 wdr   :   1 
-Instructions used: 55 out of 117 (47.0%)
+Instructions used: 57 out of 117 (48.7%)
 
 ATmega128 memory use summary [bytes]:
 Segment   Begin    End      Code   Data   Used    Size   Use%
 ---------------------------------------------------------------
-[.cseg] 0x000000 0x0004f8   1188     84   1272  131072   1.0%
+[.cseg] 0x000000 0x00052c   1232     92   1324  131072   1.0%
 [.dseg] 0x000100 0x00050e      0     14     14    4096   0.3%
 [.eseg] 0x000000 0x000000      0      0      0    4096   0.0%
 
-Assembly complete, 0 errors, 11 warnings
+Assembly complete, 0 errors, 9 warnings

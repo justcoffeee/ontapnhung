@@ -28,27 +28,43 @@
 ;#include <string.h>
 ;#include <stdlib.h>
 ;#include <stdio.h>
+;
 ;#define PIN_DHT PINB.7
 ;#define PORT_DHT PORTB.7
 ;#define DDR_DHT DDRB.7
 ;
-;int keypad[3][3] = {1,2,3,4,5,6,7,8,9};
+;// Nút menu
+;#define BT1 PINB.2
+;#define BT2 PINB.3
+;#define BT3 PINB.0
+;
+;// Keypad 0–8 (gi?ng code m?t kh?u)
+;int keypad[3][3] = {
+;    { '0','3','6' },
+;    { '1','4','7' },
+;    { '2','5','8' }
+;};
 
 	.DSEG
+;
+;unsigned char nhietdo = 0, doam = 0;
+;unsigned char nhietdo_set = 25;   // m?c d?nh
+;unsigned char doam_set = 60;      // m?c d?nh
 ;int checksum = 0;
 ;char x = 0;
-;unsigned char nhietdo = 0, doam = 0;
 ;
+;// ====================== DHT11 ======================
 ;char dht11(unsigned char *nhietdo, unsigned char *doam){
-; 0000 0010 char dht11(unsigned char *nhietdo, unsigned char *doam){
+; 0000 001F char dht11(unsigned char *nhietdo, unsigned char *doam){
 
 	.CSEG
 ;PCODE: $0000000D VOL: 0
 ;PCODE: $0000000E VOL: 0
-; 0000 0011     int i, j;
-; 0000 0012     int buffer[5] = {0,0,0,0,0};
-; 0000 0013     // buoc 1
-; 0000 0014     DDR_DHT = 1;
+; 0000 0020     int i, j;
+; 0000 0021     int buffer[5] = {0,0,0,0,0};
+; 0000 0022 
+; 0000 0023     // bu?c 1
+; 0000 0024     DDR_DHT = 1;
 ;PCODE: $0000000F VOL: 0
 ;PCODE: $00000010 VOL: 0
 ;PCODE: $00000011 VOL: 0
@@ -63,31 +79,33 @@
 ;	buffer -> Y+4
 ;PCODE: $00000016 VOL: 0
 ;PCODE: $00000017 VOL: 0
-; 0000 0015     PORT_DHT = 1;
+; 0000 0025     PORT_DHT = 1;
 ;PCODE: $00000018 VOL: 0
 ;PCODE: $00000019 VOL: 0
-; 0000 0016     delay_us(60);
+; 0000 0026     delay_us(60);
 ;PCODE: $0000001A VOL: 0
-; 0000 0017     // buoc 2
-; 0000 0018     PORT_DHT = 0;
+; 0000 0027 
+; 0000 0028     // bu?c 2
+; 0000 0029     PORT_DHT = 0;
 ;PCODE: $0000001B VOL: 0
 ;PCODE: $0000001C VOL: 0
-; 0000 0019     delay_ms(25);
+; 0000 002A     delay_ms(25);
 ;PCODE: $0000001D VOL: 0
 ;PCODE: $0000001E VOL: 0
 ;PCODE: $0000001F VOL: 0
-; 0000 001A     // buoc 3
-; 0000 001B     DDR_DHT = 0;
+; 0000 002B 
+; 0000 002C     // bu?c 3
+; 0000 002D     DDR_DHT = 0;
 ;PCODE: $00000020 VOL: 0
 ;PCODE: $00000021 VOL: 0
-; 0000 001C     PORT_DHT = 1;
+; 0000 002E     PORT_DHT = 1;
 ;PCODE: $00000022 VOL: 0
 ;PCODE: $00000023 VOL: 0
-; 0000 001D 
-; 0000 001E     // check pin
-; 0000 001F     delay_us(60);
+; 0000 002F 
+; 0000 0030     // check pin
+; 0000 0031     delay_us(60);
 ;PCODE: $00000024 VOL: 0
-; 0000 0020     if (PIN_DHT) return 0;
+; 0000 0032     if (PIN_DHT) return 0;
 ;PCODE: $00000025 VOL: 0
 ;PCODE: $00000026 VOL: 0
 ;PCODE: $00000027 VOL: 0
@@ -95,7 +113,7 @@
 ;PCODE: $00000029 VOL: 0
 ;PCODE: $0000002A VOL: 0
 ;PCODE: $0000002B VOL: 0
-; 0000 0021     else while (!(PIN_DHT));
+; 0000 0033     else while (!(PIN_DHT));
 ;PCODE: $0000002C VOL: 0
 ;PCODE: $0000002D VOL: 0
 ;PCODE: $0000002E VOL: 0
@@ -104,9 +122,9 @@
 ;PCODE: $00000031 VOL: 0
 ;PCODE: $00000032 VOL: 0
 ;PCODE: $00000033 VOL: 0
-; 0000 0022     delay_us(60);
+; 0000 0034     delay_us(60);
 ;PCODE: $00000034 VOL: 0
-; 0000 0023     if (!PIN_DHT) return 0;
+; 0000 0035     if (!PIN_DHT) return 0;
 ;PCODE: $00000035 VOL: 0
 ;PCODE: $00000036 VOL: 0
 ;PCODE: $00000037 VOL: 0
@@ -114,7 +132,7 @@
 ;PCODE: $00000039 VOL: 0
 ;PCODE: $0000003A VOL: 0
 ;PCODE: $0000003B VOL: 0
-; 0000 0024     else while ((PIN_DHT));
+; 0000 0036     else while ((PIN_DHT));
 ;PCODE: $0000003C VOL: 0
 ;PCODE: $0000003D VOL: 0
 ;PCODE: $0000003E VOL: 0
@@ -123,8 +141,8 @@
 ;PCODE: $00000041 VOL: 0
 ;PCODE: $00000042 VOL: 0
 ;PCODE: $00000043 VOL: 0
-; 0000 0025 
-; 0000 0026     for (i = 0;i < 5;++ i) {
+; 0000 0037 
+; 0000 0038     for (i = 0; i < 5; ++i) {
 ;PCODE: $00000044 VOL: 0
 ;PCODE: $00000045 VOL: 0
 ;PCODE: $00000046 VOL: 0
@@ -134,7 +152,7 @@
 ;PCODE: $0000004A VOL: 0
 ;PCODE: $0000004B VOL: 0
 ;PCODE: $0000004C VOL: 0
-; 0000 0027         for (j = 0;j < 8;++ j) {
+; 0000 0039         for (j = 0; j < 8; ++j) {
 ;PCODE: $0000004D VOL: 0
 ;PCODE: $0000004E VOL: 0
 ;PCODE: $0000004F VOL: 0
@@ -144,20 +162,20 @@
 ;PCODE: $00000053 VOL: 0
 ;PCODE: $00000054 VOL: 0
 ;PCODE: $00000055 VOL: 0
-; 0000 0028             while (!(PIN_DHT));
+; 0000 003A             while (!(PIN_DHT));
 ;PCODE: $00000056 VOL: 0
 ;PCODE: $00000057 VOL: 0
 ;PCODE: $00000058 VOL: 0
 ;PCODE: $00000059 VOL: 0
 ;PCODE: $0000005A VOL: 0
 ;PCODE: $0000005B VOL: 0
-; 0000 0029             delay_us(50);
+; 0000 003B             delay_us(50);
 ;PCODE: $0000005C VOL: 0
-; 0000 002A             if (PIN_DHT) {
+; 0000 003C             if (PIN_DHT) {
 ;PCODE: $0000005D VOL: 0
 ;PCODE: $0000005E VOL: 0
 ;PCODE: $0000005F VOL: 0
-; 0000 002B                 buffer[i] |= (1<<(7-j));
+; 0000 003D                 buffer[i] |= (1 << (7 - j));
 ;PCODE: $00000060 VOL: 0
 ;PCODE: $00000061 VOL: 0
 ;PCODE: $00000062 VOL: 0
@@ -171,28 +189,29 @@
 ;PCODE: $0000006A VOL: 0
 ;PCODE: $0000006B VOL: 0
 ;PCODE: $0000006C VOL: 0
-; 0000 002C                 while ((PIN_DHT));
+; 0000 003E                 while ((PIN_DHT));
 ;PCODE: $0000006D VOL: 0
 ;PCODE: $0000006E VOL: 0
 ;PCODE: $0000006F VOL: 0
 ;PCODE: $00000070 VOL: 0
 ;PCODE: $00000071 VOL: 0
 ;PCODE: $00000072 VOL: 0
-; 0000 002D             }
-; 0000 002E         }
+; 0000 003F             }
+; 0000 0040         }
 ;PCODE: $00000073 VOL: 0
 ;PCODE: $00000074 VOL: 0
 ;PCODE: $00000075 VOL: 0
 ;PCODE: $00000076 VOL: 0
 ;PCODE: $00000077 VOL: 0
 ;PCODE: $00000078 VOL: 0
-; 0000 002F     }
+; 0000 0041     }
 ;PCODE: $00000079 VOL: 0
 ;PCODE: $0000007A VOL: 0
 ;PCODE: $0000007B VOL: 0
 ;PCODE: $0000007C VOL: 0
 ;PCODE: $0000007D VOL: 0
-; 0000 0030     checksum = buffer[0] + buffer[1] + buffer[2] + buffer[3];
+; 0000 0042 
+; 0000 0043     checksum = buffer[0] + buffer[1] + buffer[2] + buffer[3];
 ;PCODE: $0000007E VOL: 0
 ;PCODE: $0000007F VOL: 0
 ;PCODE: $00000080 VOL: 0
@@ -201,8 +220,7 @@
 ;PCODE: $00000083 VOL: 0
 ;PCODE: $00000084 VOL: 0
 ;PCODE: $00000085 VOL: 0
-; 0000 0031 
-; 0000 0032     if((checksum)!=buffer[4]) return 0;
+; 0000 0044     if (checksum != buffer[4]) return 0;
 ;PCODE: $00000086 VOL: 0
 ;PCODE: $00000087 VOL: 0
 ;PCODE: $00000088 VOL: 0
@@ -210,131 +228,536 @@
 ;PCODE: $0000008A VOL: 0
 ;PCODE: $0000008B VOL: 0
 ;PCODE: $0000008C VOL: 0
-; 0000 0033 
-; 0000 0034     *nhietdo = buffer[2];
+; 0000 0045 
+; 0000 0046     *nhietdo = buffer[2];
 ;PCODE: $0000008D VOL: 0
 ;PCODE: $0000008E VOL: 0
 ;PCODE: $0000008F VOL: 0
 ;PCODE: $00000090 VOL: 0
-; 0000 0035     *doam = buffer[0];
+; 0000 0047     *doam = buffer[0];
 ;PCODE: $00000091 VOL: 0
 ;PCODE: $00000092 VOL: 0
 ;PCODE: $00000093 VOL: 0
-; 0000 0036     return 1;
+; 0000 0048     return 1;
 ;PCODE: $00000094 VOL: 0
 ;PCODE: $00000095 VOL: 0
 ;PCODE: $00000096 VOL: 0
 ;PCODE: $00000097 VOL: 0
-; 0000 0037 }
+; 0000 0049 }
 ;PCODE: $00000098 VOL: 0
 ;
-;void hien_thi() {
-; 0000 0039 void hien_thi() {
+;// ====================== HI?N TH? GIÁ TR? Ð?T + TH?C ======================
+;void hien_thi_day_du() {
+; 0000 004C void hien_thi_day_du() {
 ;PCODE: $00000099 VOL: 0
 ;PCODE: $0000009A VOL: 0
-; 0000 003A     x = dht11(&nhietdo, &doam);
+; 0000 004D     lcd_clear();
 ;PCODE: $0000009B VOL: 0
+; 0000 004E 
+; 0000 004F     // Dòng 1: T:xx S:yy
+; 0000 0050     lcd_gotoxy(0,0);
 ;PCODE: $0000009C VOL: 0
 ;PCODE: $0000009D VOL: 0
 ;PCODE: $0000009E VOL: 0
 ;PCODE: $0000009F VOL: 0
-; 0000 003B     lcd_gotoxy(0, 0);
+; 0000 0051     lcd_putsf("T:");
 ;PCODE: $000000A0 VOL: 0
 ;PCODE: $000000A1 VOL: 0
 ;PCODE: $000000A2 VOL: 0
+; 0000 0052     lcd_putchar(nhietdo/10 + '0');
 ;PCODE: $000000A3 VOL: 0
-; 0000 003C     lcd_putsf("TEMP:");
 ;PCODE: $000000A4 VOL: 0
 ;PCODE: $000000A5 VOL: 0
 ;PCODE: $000000A6 VOL: 0
-; 0000 003D     lcd_putchar(nhietdo / 10 + 48);
 ;PCODE: $000000A7 VOL: 0
 ;PCODE: $000000A8 VOL: 0
 ;PCODE: $000000A9 VOL: 0
+; 0000 0053     lcd_putchar(nhietdo%10 + '0');
 ;PCODE: $000000AA VOL: 0
 ;PCODE: $000000AB VOL: 0
 ;PCODE: $000000AC VOL: 0
 ;PCODE: $000000AD VOL: 0
-; 0000 003E     lcd_putchar(nhietdo % 10 + 48);
 ;PCODE: $000000AE VOL: 0
 ;PCODE: $000000AF VOL: 0
 ;PCODE: $000000B0 VOL: 0
+; 0000 0054 
+; 0000 0055     lcd_putsf(" S:");
 ;PCODE: $000000B1 VOL: 0
 ;PCODE: $000000B2 VOL: 0
 ;PCODE: $000000B3 VOL: 0
+; 0000 0056     lcd_putchar(nhietdo_set/10 + '0');
 ;PCODE: $000000B4 VOL: 0
-; 0000 003F     lcd_gotoxy(0, 1);
 ;PCODE: $000000B5 VOL: 0
 ;PCODE: $000000B6 VOL: 0
 ;PCODE: $000000B7 VOL: 0
 ;PCODE: $000000B8 VOL: 0
-; 0000 0040     lcd_putsf("HUMID:");
 ;PCODE: $000000B9 VOL: 0
 ;PCODE: $000000BA VOL: 0
+; 0000 0057     lcd_putchar(nhietdo_set%10 + '0');
 ;PCODE: $000000BB VOL: 0
-; 0000 0041     lcd_putchar(doam / 10 + 48);
 ;PCODE: $000000BC VOL: 0
 ;PCODE: $000000BD VOL: 0
 ;PCODE: $000000BE VOL: 0
 ;PCODE: $000000BF VOL: 0
 ;PCODE: $000000C0 VOL: 0
 ;PCODE: $000000C1 VOL: 0
+; 0000 0058 
+; 0000 0059     // Dòng 2: H:xx S:yy
+; 0000 005A     lcd_gotoxy(0,1);
 ;PCODE: $000000C2 VOL: 0
-; 0000 0042     lcd_putchar(doam % 10 + 48);
 ;PCODE: $000000C3 VOL: 0
 ;PCODE: $000000C4 VOL: 0
 ;PCODE: $000000C5 VOL: 0
+; 0000 005B     lcd_putsf("H:");
 ;PCODE: $000000C6 VOL: 0
 ;PCODE: $000000C7 VOL: 0
 ;PCODE: $000000C8 VOL: 0
+; 0000 005C     lcd_putchar(doam/10 + '0');
 ;PCODE: $000000C9 VOL: 0
-; 0000 0043 }
 ;PCODE: $000000CA VOL: 0
 ;PCODE: $000000CB VOL: 0
-;
-;void init_lcd() {
-; 0000 0045 void init_lcd() {
 ;PCODE: $000000CC VOL: 0
 ;PCODE: $000000CD VOL: 0
-; 0000 0046     lcd_init(16);
 ;PCODE: $000000CE VOL: 0
 ;PCODE: $000000CF VOL: 0
-; 0000 0047     delay_ms(200);
+; 0000 005D     lcd_putchar(doam%10 + '0');
 ;PCODE: $000000D0 VOL: 0
 ;PCODE: $000000D1 VOL: 0
 ;PCODE: $000000D2 VOL: 0
-; 0000 0048     lcd_clear();
 ;PCODE: $000000D3 VOL: 0
-; 0000 0049 }
 ;PCODE: $000000D4 VOL: 0
 ;PCODE: $000000D5 VOL: 0
-;
-;void main(void)
-; 0000 004C {
 ;PCODE: $000000D6 VOL: 0
-; 0000 004D     init_lcd();
+; 0000 005E 
+; 0000 005F     lcd_putsf(" S:");
 ;PCODE: $000000D7 VOL: 0
-; 0000 004E     DDRF = 0b11101010;
 ;PCODE: $000000D8 VOL: 0
 ;PCODE: $000000D9 VOL: 0
-; 0000 004F     DDRB.4 = 1;
+; 0000 0060     lcd_putchar(doam_set/10 + '0');
 ;PCODE: $000000DA VOL: 0
 ;PCODE: $000000DB VOL: 0
-; 0000 0050     DDRD.7 = 1;
 ;PCODE: $000000DC VOL: 0
 ;PCODE: $000000DD VOL: 0
-; 0000 0051     DDRD.4 = 1;
 ;PCODE: $000000DE VOL: 0
 ;PCODE: $000000DF VOL: 0
-; 0000 0052     DDRD.5 = 1;
 ;PCODE: $000000E0 VOL: 0
+; 0000 0061     lcd_putchar(doam_set%10 + '0');
 ;PCODE: $000000E1 VOL: 0
-; 0000 0053     hien_thi();
 ;PCODE: $000000E2 VOL: 0
-; 0000 0054     delay_ms(1500);
 ;PCODE: $000000E3 VOL: 0
 ;PCODE: $000000E4 VOL: 0
-; 0000 0055 }
 ;PCODE: $000000E5 VOL: 0
 ;PCODE: $000000E6 VOL: 0
 ;PCODE: $000000E7 VOL: 0
+; 0000 0062 }
+;PCODE: $000000E8 VOL: 0
+;PCODE: $000000E9 VOL: 0
+;
+;// ====================== C?P NH?T DHT VÀ HI?N TH? ======================
+;void cap_nhat_dht_va_hien_thi() {
+; 0000 0065 void cap_nhat_dht_va_hien_thi() {
+;PCODE: $000000EA VOL: 0
+;PCODE: $000000EB VOL: 0
+; 0000 0066     x = dht11(&nhietdo, &doam);
+;PCODE: $000000EC VOL: 0
+;PCODE: $000000ED VOL: 0
+;PCODE: $000000EE VOL: 0
+;PCODE: $000000EF VOL: 0
+;PCODE: $000000F0 VOL: 0
+; 0000 0067     hien_thi_day_du();
+;PCODE: $000000F1 VOL: 0
+; 0000 0068     delay_ms(1000);
+;PCODE: $000000F2 VOL: 0
+;PCODE: $000000F3 VOL: 0
+; 0000 0069 }
+;PCODE: $000000F4 VOL: 0
+;PCODE: $000000F5 VOL: 0
+;
+;// ====================== BÀN PHÍM ======================
+;unsigned char BUTTON()
+; 0000 006D {
+;PCODE: $000000F6 VOL: 0
+;PCODE: $000000F7 VOL: 0
+; 0000 006E     char a;
+; 0000 006F     int i, j;
+; 0000 0070 
+; 0000 0071     for(j = 0; j < 3; j++)
+;PCODE: $000000F8 VOL: 0
+;	a -> R17
+;	i -> R18,R19
+;	j -> R20,R21
+;PCODE: $000000F9 VOL: 0
+;PCODE: $000000FA VOL: 0
+;PCODE: $000000FB VOL: 0
+;PCODE: $000000FC VOL: 0
+;PCODE: $000000FD VOL: 0
+;PCODE: $000000FE VOL: 0
+;PCODE: $000000FF VOL: 0
+;PCODE: $00000100 VOL: 0
+;PCODE: $00000101 VOL: 0
+; 0000 0072     {
+; 0000 0073         if(j == 0) PORTF = 0b11111101; // PF1 = 0
+;PCODE: $00000102 VOL: 0
+;PCODE: $00000103 VOL: 0
+;PCODE: $00000104 VOL: 0
+;PCODE: $00000105 VOL: 0
+; 0000 0074         if(j == 1) PORTF = 0b11110111; // PF3 = 0
+;PCODE: $00000106 VOL: 0
+;PCODE: $00000107 VOL: 0
+;PCODE: $00000108 VOL: 0
+;PCODE: $00000109 VOL: 0
+;PCODE: $0000010A VOL: 0
+;PCODE: $0000010B VOL: 0
+; 0000 0075         if(j == 2) PORTF = 0b11011111; // PF5 = 0
+;PCODE: $0000010C VOL: 0
+;PCODE: $0000010D VOL: 0
+;PCODE: $0000010E VOL: 0
+;PCODE: $0000010F VOL: 0
+;PCODE: $00000110 VOL: 0
+;PCODE: $00000111 VOL: 0
+; 0000 0076 
+; 0000 0077         delay_ms(10);
+;PCODE: $00000112 VOL: 0
+;PCODE: $00000113 VOL: 0
+;PCODE: $00000114 VOL: 0
+;PCODE: $00000115 VOL: 0
+; 0000 0078 
+; 0000 0079         for(i = 0; i < 3; i++)
+;PCODE: $00000116 VOL: 0
+;PCODE: $00000117 VOL: 0
+;PCODE: $00000118 VOL: 0
+;PCODE: $00000119 VOL: 0
+;PCODE: $0000011A VOL: 0
+;PCODE: $0000011B VOL: 0
+;PCODE: $0000011C VOL: 0
+;PCODE: $0000011D VOL: 0
+;PCODE: $0000011E VOL: 0
+; 0000 007A         {
+; 0000 007B             if(i == 0) {
+;PCODE: $0000011F VOL: 0
+;PCODE: $00000120 VOL: 0
+; 0000 007C                 a = PINF & 0x04; // PF2
+;PCODE: $00000121 VOL: 0
+;PCODE: $00000122 VOL: 0
+;PCODE: $00000123 VOL: 0
+; 0000 007D                 if(a == 0) { delay_ms(150); return keypad[j][i]; }
+;PCODE: $00000124 VOL: 0
+;PCODE: $00000125 VOL: 0
+;PCODE: $00000126 VOL: 0
+;PCODE: $00000127 VOL: 0
+;PCODE: $00000128 VOL: 0
+;PCODE: $00000129 VOL: 0
+;PCODE: $0000012A VOL: 0
+;PCODE: $0000012B VOL: 0
+;PCODE: $0000012C VOL: 0
+;PCODE: $0000012D VOL: 0
+;PCODE: $0000012E VOL: 0
+;PCODE: $0000012F VOL: 0
+;PCODE: $00000130 VOL: 0
+;PCODE: $00000131 VOL: 0
+;PCODE: $00000132 VOL: 0
+;PCODE: $00000133 VOL: 0
+; 0000 007E             }
+;PCODE: $00000134 VOL: 0
+; 0000 007F             if(i == 1) {
+;PCODE: $00000135 VOL: 0
+;PCODE: $00000136 VOL: 0
+;PCODE: $00000137 VOL: 0
+;PCODE: $00000138 VOL: 0
+; 0000 0080                 a = PINF & 0x10; // PF4
+;PCODE: $00000139 VOL: 0
+;PCODE: $0000013A VOL: 0
+;PCODE: $0000013B VOL: 0
+; 0000 0081                 if(a == 0) { delay_ms(150); return keypad[j][i]; }
+;PCODE: $0000013C VOL: 0
+;PCODE: $0000013D VOL: 0
+;PCODE: $0000013E VOL: 0
+;PCODE: $0000013F VOL: 0
+;PCODE: $00000140 VOL: 0
+;PCODE: $00000141 VOL: 0
+;PCODE: $00000142 VOL: 0
+;PCODE: $00000143 VOL: 0
+;PCODE: $00000144 VOL: 0
+;PCODE: $00000145 VOL: 0
+;PCODE: $00000146 VOL: 0
+;PCODE: $00000147 VOL: 0
+;PCODE: $00000148 VOL: 0
+;PCODE: $00000149 VOL: 0
+;PCODE: $0000014A VOL: 0
+;PCODE: $0000014B VOL: 0
+; 0000 0082             }
+;PCODE: $0000014C VOL: 0
+; 0000 0083             if(i == 2) {
+;PCODE: $0000014D VOL: 0
+;PCODE: $0000014E VOL: 0
+;PCODE: $0000014F VOL: 0
+;PCODE: $00000150 VOL: 0
+; 0000 0084                 a = PINF & 0x01; // PF0
+;PCODE: $00000151 VOL: 0
+;PCODE: $00000152 VOL: 0
+;PCODE: $00000153 VOL: 0
+; 0000 0085                 if(a == 0) { delay_ms(150); return keypad[j][i]; }
+;PCODE: $00000154 VOL: 0
+;PCODE: $00000155 VOL: 0
+;PCODE: $00000156 VOL: 0
+;PCODE: $00000157 VOL: 0
+;PCODE: $00000158 VOL: 0
+;PCODE: $00000159 VOL: 0
+;PCODE: $0000015A VOL: 0
+;PCODE: $0000015B VOL: 0
+;PCODE: $0000015C VOL: 0
+;PCODE: $0000015D VOL: 0
+;PCODE: $0000015E VOL: 0
+;PCODE: $0000015F VOL: 0
+;PCODE: $00000160 VOL: 0
+;PCODE: $00000161 VOL: 0
+;PCODE: $00000162 VOL: 0
+;PCODE: $00000163 VOL: 0
+; 0000 0086             }
+;PCODE: $00000164 VOL: 0
+; 0000 0087         }
+;PCODE: $00000165 VOL: 0
+;PCODE: $00000166 VOL: 0
+;PCODE: $00000167 VOL: 0
+;PCODE: $00000168 VOL: 0
+;PCODE: $00000169 VOL: 0
+;PCODE: $0000016A VOL: 0
+; 0000 0088     }
+;PCODE: $0000016B VOL: 0
+;PCODE: $0000016C VOL: 0
+;PCODE: $0000016D VOL: 0
+;PCODE: $0000016E VOL: 0
+;PCODE: $0000016F VOL: 0
+; 0000 0089     return 0;
+;PCODE: $00000170 VOL: 0
+;PCODE: $00000171 VOL: 0
+;PCODE: $00000172 VOL: 0
+;PCODE: $00000173 VOL: 0
+; 0000 008A }
+;PCODE: $00000174 VOL: 0
+;
+;// ====================== NH?P 2 CH? S? ======================
+;unsigned char nhap_2_so(const char *title)
+; 0000 008E {
+;PCODE: $00000175 VOL: 0
+;PCODE: $00000176 VOL: 0
+; 0000 008F     char s[3];
+; 0000 0090     int index = 0;
+; 0000 0091 
+; 0000 0092     lcd_clear();
+;PCODE: $00000177 VOL: 0
+;PCODE: $00000178 VOL: 0
+;PCODE: $00000179 VOL: 0
+;PCODE: $0000017A VOL: 0
+;	*title -> Y+5
+;	s -> Y+2
+;	index -> R16,R17
+;PCODE: $0000017B VOL: 0
+;PCODE: $0000017C VOL: 0
+;PCODE: $0000017D VOL: 0
+; 0000 0093     lcd_puts(title);
+;PCODE: $0000017E VOL: 0
+;PCODE: $0000017F VOL: 0
+; 0000 0094     delay_ms(800);
+;PCODE: $00000180 VOL: 0
+;PCODE: $00000181 VOL: 0
+; 0000 0095 
+; 0000 0096     lcd_clear();
+;PCODE: $00000182 VOL: 0
+; 0000 0097     lcd_putsf("Nhap: ");
+;PCODE: $00000183 VOL: 0
+;PCODE: $00000184 VOL: 0
+;PCODE: $00000185 VOL: 0
+; 0000 0098 
+; 0000 0099     while(index < 2)
+;PCODE: $00000186 VOL: 0
+;PCODE: $00000187 VOL: 0
+;PCODE: $00000188 VOL: 0
+;PCODE: $00000189 VOL: 0
+; 0000 009A     {
+; 0000 009B         unsigned char key = BUTTON();
+; 0000 009C         if(key != 0)
+;PCODE: $0000018A VOL: 0
+;	*title -> Y+6
+;	s -> Y+3
+;	key -> Y+0
+;PCODE: $0000018B VOL: 0
+;PCODE: $0000018C VOL: 0
+;PCODE: $0000018D VOL: 0
+;PCODE: $0000018E VOL: 0
+;PCODE: $0000018F VOL: 0
+; 0000 009D         {
+; 0000 009E             s[index] = key;
+;PCODE: $00000190 VOL: 0
+;PCODE: $00000191 VOL: 0
+;PCODE: $00000192 VOL: 0
+;PCODE: $00000193 VOL: 0
+;PCODE: $00000194 VOL: 0
+; 0000 009F             lcd_gotoxy(6 + index, 0);
+;PCODE: $00000195 VOL: 0
+;PCODE: $00000196 VOL: 0
+;PCODE: $00000197 VOL: 0
+;PCODE: $00000198 VOL: 0
+;PCODE: $00000199 VOL: 0
+; 0000 00A0             lcd_putchar(key);
+;PCODE: $0000019A VOL: 0
+;PCODE: $0000019B VOL: 0
+; 0000 00A1             index++;
+;PCODE: $0000019C VOL: 0
+;PCODE: $0000019D VOL: 0
+; 0000 00A2 
+; 0000 00A3             // ? CH? NH? PHÍM
+; 0000 00A4             while(BUTTON() != 0);
+;PCODE: $0000019E VOL: 0
+;PCODE: $0000019F VOL: 0
+;PCODE: $000001A0 VOL: 0
+;PCODE: $000001A1 VOL: 0
+;PCODE: $000001A2 VOL: 0
+;PCODE: $000001A3 VOL: 0
+; 0000 00A5             delay_ms(150);
+;PCODE: $000001A4 VOL: 0
+;PCODE: $000001A5 VOL: 0
+;PCODE: $000001A6 VOL: 0
+; 0000 00A6         }
+; 0000 00A7     }
+;PCODE: $000001A7 VOL: 0
+;PCODE: $000001A8 VOL: 0
+;PCODE: $000001A9 VOL: 0
+;PCODE: $000001AA VOL: 0
+; 0000 00A8 
+; 0000 00A9     s[2] = '\0';
+;PCODE: $000001AB VOL: 0
+;PCODE: $000001AC VOL: 0
+; 0000 00AA     return (unsigned char)atoi(s);
+;PCODE: $000001AD VOL: 0
+;PCODE: $000001AE VOL: 0
+;PCODE: $000001AF VOL: 0
+;PCODE: $000001B0 VOL: 0
+;PCODE: $000001B1 VOL: 0
+;PCODE: $000001B2 VOL: 0
+;PCODE: $000001B3 VOL: 0
+;PCODE: $000001B4 VOL: 0
+; 0000 00AB }
+;PCODE: $000001B5 VOL: 0
+;
+;// ====================== MAIN ======================
+;void main(void)
+; 0000 00AF {
+;PCODE: $000001B6 VOL: 0
+; 0000 00B0     lcd_init(16);
+;PCODE: $000001B7 VOL: 0
+;PCODE: $000001B8 VOL: 0
+; 0000 00B1 
+; 0000 00B2     // c?u hình keypad
+; 0000 00B3     DDRF = 0b11101010;      // PF1, PF3, PF5 output; PF2, PF4, PF0 input
+;PCODE: $000001B9 VOL: 0
+;PCODE: $000001BA VOL: 0
+; 0000 00B4     PORTF = 0b00010101;     // b?t pull-up cho c?t
+;PCODE: $000001BB VOL: 0
+;PCODE: $000001BC VOL: 0
+; 0000 00B5 
+; 0000 00B6     // nút BT1, BT2, BT3 input + pull-up
+; 0000 00B7     DDRB &= ~( (1<<2) | (1<<3) | (1<<0) );
+;PCODE: $000001BD VOL: 0
+;PCODE: $000001BE VOL: 0
+;PCODE: $000001BF VOL: 0
+; 0000 00B8     PORTB |=  (1<<2) | (1<<3) | (1<<0);
+;PCODE: $000001C0 VOL: 0
+;PCODE: $000001C1 VOL: 0
+;PCODE: $000001C2 VOL: 0
+; 0000 00B9 
+; 0000 00BA     // hi?n th? l?n d?u
+; 0000 00BB     cap_nhat_dht_va_hien_thi();
+;PCODE: $000001C3 VOL: 0
+; 0000 00BC 
+; 0000 00BD     while(1)
+;PCODE: $000001C4 VOL: 0
+; 0000 00BE     {
+; 0000 00BF         // c?p nh?t DHT + hi?n th? l?i
+; 0000 00C0         cap_nhat_dht_va_hien_thi();
+;PCODE: $000001C5 VOL: 0
+; 0000 00C1 
+; 0000 00C2         // ====================== MENU ======================
+; 0000 00C3         if (BT1 == 0)   // m? menu
+;PCODE: $000001C6 VOL: 0
+;PCODE: $000001C7 VOL: 0
+;PCODE: $000001C8 VOL: 0
+; 0000 00C4         {
+; 0000 00C5             lcd_clear();
+;PCODE: $000001C9 VOL: 0
+; 0000 00C6             lcd_putsf("1.SET T/H");
+;PCODE: $000001CA VOL: 0
+;PCODE: $000001CB VOL: 0
+;PCODE: $000001CC VOL: 0
+; 0000 00C7             lcd_gotoxy(0,1);
+;PCODE: $000001CD VOL: 0
+;PCODE: $000001CE VOL: 0
+;PCODE: $000001CF VOL: 0
+;PCODE: $000001D0 VOL: 0
+; 0000 00C8             lcd_putsf("2.TEMP 3.HUMI");
+;PCODE: $000001D1 VOL: 0
+;PCODE: $000001D2 VOL: 0
+;PCODE: $000001D3 VOL: 0
+; 0000 00C9             delay_ms(1500);
+;PCODE: $000001D4 VOL: 0
+;PCODE: $000001D5 VOL: 0
+; 0000 00CA 
+; 0000 00CB             // ch? BT2 ho?c BT3
+; 0000 00CC             while(1)
+;PCODE: $000001D6 VOL: 0
+; 0000 00CD             {
+; 0000 00CE                 if (BT2 == 0)   // cài nhi?t d?
+;PCODE: $000001D7 VOL: 0
+;PCODE: $000001D8 VOL: 0
+;PCODE: $000001D9 VOL: 0
+; 0000 00CF                 {
+; 0000 00D0                     nhietdo_set = nhap_2_so("SET TEMP");
+;PCODE: $000001DA VOL: 0
+;PCODE: $000001DB VOL: 0
+;PCODE: $000001DC VOL: 0
+;PCODE: $000001DD VOL: 0
+; 0000 00D1                     hien_thi_day_du();
+;PCODE: $000001DE VOL: 0
+; 0000 00D2                     delay_ms(1500);
+;PCODE: $000001DF VOL: 0
+;PCODE: $000001E0 VOL: 0
+; 0000 00D3                     break;
+;PCODE: $000001E1 VOL: 0
+; 0000 00D4                 }
+; 0000 00D5 
+; 0000 00D6                 if (BT3 == 0)   // cài d? ?m
+;PCODE: $000001E2 VOL: 0
+;PCODE: $000001E3 VOL: 0
+;PCODE: $000001E4 VOL: 0
+;PCODE: $000001E5 VOL: 0
+; 0000 00D7                 {
+; 0000 00D8                     doam_set = nhap_2_so("SET HUMI");
+;PCODE: $000001E6 VOL: 0
+;PCODE: $000001E7 VOL: 0
+;PCODE: $000001E8 VOL: 0
+;PCODE: $000001E9 VOL: 0
+; 0000 00D9                     hien_thi_day_du();
+;PCODE: $000001EA VOL: 0
+; 0000 00DA                     delay_ms(1500);
+;PCODE: $000001EB VOL: 0
+;PCODE: $000001EC VOL: 0
+; 0000 00DB                     break;
+;PCODE: $000001ED VOL: 0
+; 0000 00DC                 }
+; 0000 00DD             }
+;PCODE: $000001EE VOL: 0
+;PCODE: $000001EF VOL: 0
+;PCODE: $000001F0 VOL: 0
+; 0000 00DE         }
+; 0000 00DF     }
+;PCODE: $000001F1 VOL: 0
+;PCODE: $000001F2 VOL: 0
+;PCODE: $000001F3 VOL: 0
+; 0000 00E0 }
+;PCODE: $000001F4 VOL: 0
+;PCODE: $000001F5 VOL: 0
+;PCODE: $000001F6 VOL: 0
+
+	.DSEG
+_0x45:
+	.BYTE 0x12

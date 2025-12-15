@@ -1087,11 +1087,9 @@ __DELAY_USW_LOOP:
 	.ENDM
 
 ;NAME DEFINITIONS FOR GLOBAL VARIABLES ALLOCATED TO REGISTERS
-	.DEF _curSpeed=R4
-	.DEF _curSpeed_msb=R5
-	.DEF __lcd_x=R7
-	.DEF __lcd_y=R6
-	.DEF __lcd_maxx=R9
+	.DEF __lcd_x=R5
+	.DEF __lcd_y=R4
+	.DEF __lcd_maxx=R7
 
 	.CSEG
 	.ORG 0x00
@@ -1136,23 +1134,14 @@ __START_OF_CODE:
 	JMP  0x00
 	JMP  0x00
 
-;GLOBAL REGISTER VARIABLES INITIALIZATION
-__REG_VARS:
-	.DB  0x19,0x0
-
 _0x0:
 	.DB  0x44,0x61,0x6E,0x67,0x20,0x73,0x61,0x79
-	.DB  0x20,0x2E,0x2E,0x2E,0x20,0x0,0x53,0x61
-	.DB  0x79,0x20,0x78,0x6F,0x6E,0x67,0x20,0x21
-	.DB  0x20,0x0
+	.DB  0x2E,0x2E,0x2E,0x0,0x53,0x61,0x79,0x20
+	.DB  0x78,0x6F,0x6E,0x67,0x21,0x0
 _0x2000003:
 	.DB  0x80,0xC0
 
 __GLOBAL_INI_TBL:
-	.DW  0x02
-	.DW  0x04
-	.DW  __REG_VARS*2
-
 	.DW  0x02
 	.DW  __base_y_G100
 	.DW  _0x2000003*2
@@ -1238,10 +1227,9 @@ __GLOBAL_INI_END:
 
 	.CSEG
 ;/*
-; * de2.c
-; *
-; * Created: 12/20/2024 6:21:19 PM
-; * Author: truon
+; * de2_fixed.c
+; * Dieu khien dong co DC bang PWM
+; * Tang toc 10% -> 100%, moi giay tang 20%
 ; */
 ;
 ;#include <io.h>
@@ -1258,128 +1246,120 @@ __GLOBAL_INI_END:
 	#endif
 ;#include <delay.h>
 ;#include <alcd.h>
-;int curSpeed = 25;
-;void adjustSpeed(int speed) {
-; 0000 000C void adjustSpeed(int speed) {
+;
+;/* ================= PWM ================= */
+;void setSpeedPercent(unsigned char percent) {
+; 0000 000C void setSpeedPercent(unsigned char percent) {
 
 	.CSEG
-_adjustSpeed:
-; .FSTART _adjustSpeed
-; 0000 000D     OCR0 = 255 - speed;
-	ST   -Y,R27
+_setSpeedPercent:
+; .FSTART _setSpeedPercent
+; 0000 000D     if (percent > 100) percent = 100;
 	ST   -Y,R26
-;	speed -> Y+0
+;	percent -> Y+0
+	LD   R26,Y
+	CPI  R26,LOW(0x65)
+	BRLO _0x3
+	LDI  R30,LOW(100)
+	ST   Y,R30
+; 0000 000E     OCR0 = (percent * 255) / 100;   // Quy doi % -> PWM 8 bit
+_0x3:
 	LD   R26,Y
 	LDI  R30,LOW(255)
-	SUB  R30,R26
+	MUL  R30,R26
+	MOVW R30,R0
+	MOVW R26,R30
+	LDI  R30,LOW(100)
+	LDI  R31,HIGH(100)
+	CALL __DIVW21
 	OUT  0x31,R30
-; 0000 000E }
-	RJMP _0x2020002
+; 0000 000F }
+	RJMP _0x2020001
 ; .FEND
 ;
-;void speedUpdater() {
-; 0000 0010 void speedUpdater() {
-_speedUpdater:
-; .FSTART _speedUpdater
-; 0000 0011     int newSpeed = curSpeed;
-; 0000 0012     while(newSpeed < 255){
-	ST   -Y,R17
-	ST   -Y,R16
-;	newSpeed -> R16,R17
-	MOVW R16,R4
-_0x3:
-	__CPWRN 16,17,255
-	BRGE _0x5
-; 0000 0013         newSpeed = curSpeed + curSpeed / 5;
-	MOVW R26,R4
-	LDI  R30,LOW(5)
-	LDI  R31,HIGH(5)
-	CALL __DIVW21
-	ADD  R30,R4
-	ADC  R31,R5
-	MOVW R16,R30
-; 0000 0014         if (newSpeed > 255) newSpeed = 255;
-	__CPWRN 16,17,256
-	BRLT _0x6
-	__GETWRN 16,17,255
-; 0000 0015         curSpeed = newSpeed;
-_0x6:
-	MOVW R4,R16
-; 0000 0016         adjustSpeed(newSpeed);
-	MOVW R26,R16
-	RCALL _adjustSpeed
-; 0000 0017         delay_ms(1000);
+;/* ================= MAIN ================= */
+;void main(void)
+; 0000 0013 {
+_main:
+; .FSTART _main
+; 0000 0014     unsigned char speed;
+; 0000 0015 
+; 0000 0016     /* ===== Khoi tao PWM (Timer0) ===== */
+; 0000 0017     DDRB.4 = 1;          // OC0 (PB4) output
+;	speed -> R17
+	SBI  0x17,4
+; 0000 0018     ASSR = 0x00;         // Dung clock noi
+	LDI  R30,LOW(0)
+	OUT  0x30,R30
+; 0000 0019     TCCR0 = (1<<WGM00) | (1<<WGM01) |   // Fast PWM
+; 0000 001A             (1<<COM01) |               // Non-inverting mode
+; 0000 001B             (1<<CS02);                 // Prescaler 256
+	LDI  R30,LOW(108)
+	OUT  0x33,R30
+; 0000 001C     TCNT0 = 0x00;
+	LDI  R30,LOW(0)
+	OUT  0x32,R30
+; 0000 001D     setSpeedPercent(0);
+	LDI  R26,LOW(0)
+	RCALL _setSpeedPercent
+; 0000 001E 
+; 0000 001F     /* ===== Khoi tao LCD ===== */
+; 0000 0020     lcd_init(16);
+	LDI  R26,LOW(16)
+	RCALL _lcd_init
+; 0000 0021     lcd_clear();
+	RCALL SUBOPT_0x0
+; 0000 0022 
+; 0000 0023     /* ===== Bat dong co ===== */
+; 0000 0024     lcd_gotoxy(0,0);
+; 0000 0025     lcd_putsf("Dang say...");
+	__POINTW2FN _0x0,0
+	RCALL _lcd_putsf
+; 0000 0026 
+; 0000 0027     /* ===== Tang toc tu 10% -> 100% ===== */
+; 0000 0028     for (speed = 10; speed <= 100; speed += 20) {
+	LDI  R17,LOW(10)
+_0x7:
+	CPI  R17,101
+	BRSH _0x8
+; 0000 0029         setSpeedPercent(speed);
+	MOV  R26,R17
+	RCALL _setSpeedPercent
+; 0000 002A         delay_ms(1000);   // moi buoc cach nhau 1 giay
 	LDI  R26,LOW(1000)
 	LDI  R27,HIGH(1000)
 	CALL _delay_ms
-; 0000 0018     }
-	RJMP _0x3
-_0x5:
-; 0000 0019     adjustSpeed(255);
-	LDI  R26,LOW(255)
-	LDI  R27,0
-	RCALL _adjustSpeed
-; 0000 001A     delay_ms(2000);
+; 0000 002B     }
+	SUBI R17,-LOW(20)
+	RJMP _0x7
+_0x8:
+; 0000 002C 
+; 0000 002D     /* ===== Chay 100% trong 2 giay ===== */
+; 0000 002E     delay_ms(2000);
 	LDI  R26,LOW(2000)
 	LDI  R27,HIGH(2000)
 	CALL _delay_ms
-; 0000 001B     adjustSpeed(0);
+; 0000 002F 
+; 0000 0030     /* ===== Dung dong co ===== */
+; 0000 0031     setSpeedPercent(0);
 	LDI  R26,LOW(0)
-	LDI  R27,0
-	RCALL _adjustSpeed
-; 0000 001C }
-	LD   R16,Y+
-	LD   R17,Y+
-	RET
-; .FEND
-;
-;
-;void main(void)
-; 0000 0020 {
-_main:
-; .FSTART _main
-; 0000 0021  // Please write your application code here
-; 0000 0022     DDRB.4 = 1;
-	SBI  0x17,4
-; 0000 0023     ASSR=0<<AS0;
-	LDI  R30,LOW(0)
-	OUT  0x30,R30
-; 0000 0024     TCCR0=(1<<WGM00) | (1<<COM01) | (1<<COM00) | (0<<WGM01) | (1<<CS02) | (0<<CS01) | (0<<CS00);
-	LDI  R30,LOW(116)
-	OUT  0x33,R30
-; 0000 0025     TCNT0=0x00;
-	LDI  R30,LOW(0)
-	OUT  0x32,R30
-; 0000 0026     adjustSpeed(0);
-	LDI  R26,LOW(0)
-	LDI  R27,0
-	RCALL _adjustSpeed
-; 0000 0027     lcd_init(16);
-	LDI  R26,LOW(16)
-	RCALL _lcd_init
-; 0000 0028     lcd_clear();
+	RCALL _setSpeedPercent
+; 0000 0032 
+; 0000 0033     lcd_clear();
 	RCALL SUBOPT_0x0
-; 0000 0029     lcd_gotoxy(1,0);
-; 0000 002A     lcd_putsf("Dang say ... ");
-	__POINTW2FN _0x0,0
+; 0000 0034     lcd_gotoxy(0,0);
+; 0000 0035     lcd_putsf("Say xong!");
+	__POINTW2FN _0x0,12
 	RCALL _lcd_putsf
-; 0000 002B     speedUpdater();
-	RCALL _speedUpdater
-; 0000 002C     lcd_clear();
-	RCALL SUBOPT_0x0
-; 0000 002D     lcd_gotoxy(1,0);
-; 0000 002E     lcd_putsf("Say xong ! ");
-	__POINTW2FN _0x0,14
-	RCALL _lcd_putsf
-; 0000 002F     delay_ms(2000);
-	LDI  R26,LOW(2000)
-	LDI  R27,HIGH(2000)
-	CALL _delay_ms
-; 0000 0030     lcd_clear();
-	RCALL _lcd_clear
-; 0000 0031 }
+; 0000 0036 
+; 0000 0037     while (1) {
 _0x9:
+; 0000 0038         // dung chuong trinh tai day
+; 0000 0039     }
 	RJMP _0x9
+; 0000 003A }
+_0xC:
+	RJMP _0xC
 ; .FEND
 	#ifndef __SLEEP_DEFINED__
 	#define __SLEEP_DEFINED__
@@ -1462,9 +1442,8 @@ _lcd_gotoxy:
 	LDD  R26,Y+1
 	ADD  R26,R30
 	RCALL __lcd_write_data
-	LDD  R7,Y+1
-	LDD  R6,Y+0
-_0x2020002:
+	LDD  R5,Y+1
+	LDD  R4,Y+0
 	ADIW R28,2
 	RET
 ; .FEND
@@ -1477,8 +1456,8 @@ _lcd_clear:
 	LDI  R26,LOW(1)
 	RCALL SUBOPT_0x1
 	LDI  R30,LOW(0)
-	MOV  R6,R30
-	MOV  R7,R30
+	MOV  R4,R30
+	MOV  R5,R30
 	RET
 ; .FEND
 _lcd_putchar:
@@ -1487,13 +1466,13 @@ _lcd_putchar:
 	LD   R26,Y
 	CPI  R26,LOW(0xA)
 	BREQ _0x2000011
-	CP   R7,R9
+	CP   R5,R7
 	BRLO _0x2000010
 _0x2000011:
 	LDI  R30,LOW(0)
 	ST   -Y,R30
-	INC  R6
-	MOV  R26,R6
+	INC  R4
+	MOV  R26,R4
 	RCALL _lcd_gotoxy
 	LD   R26,Y
 	CPI  R26,LOW(0xA)
@@ -1501,7 +1480,7 @@ _0x2000011:
 	RJMP _0x2020001
 _0x2000013:
 _0x2000010:
-	INC  R7
+	INC  R5
 	SBI  0x1B,0
 	LD   R26,Y
 	RCALL __lcd_write_data
@@ -1545,7 +1524,7 @@ _lcd_init:
 	CBI  0x1B,2
 	CBI  0x1B,0
 	CBI  0x1B,1
-	LDD  R9,Y+0
+	LDD  R7,Y+0
 	LD   R30,Y
 	SUBI R30,-LOW(128)
 	__PUTB1MN __base_y_G100,2
@@ -1583,7 +1562,7 @@ __base_y_G100:
 ;OPTIMIZER ADDED SUBROUTINE, CALLED 2 TIMES, CODE SIZE REDUCTION:2 WORDS
 SUBOPT_0x0:
 	RCALL _lcd_clear
-	LDI  R30,LOW(1)
+	LDI  R30,LOW(0)
 	ST   -Y,R30
 	LDI  R26,LOW(0)
 	RJMP _lcd_gotoxy

@@ -46,7 +46,4 @@ void main(void)
     lcd_putsf("Say xong ! ");
     delay_ms(2000);
     lcd_clear(); 
-while (1)
-    {
-    }
 }

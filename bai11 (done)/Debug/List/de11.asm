@@ -1266,11 +1266,13 @@ __GLOBAL_INI_END:
 	#endif
 ;#include <delay.h>
 ;#include <alcd.h>
+;#include <eeprom.h>
 ;
 ;#define LEDR PORTD.4
 ;#define LEDG PORTD.5
 ;#define LEDLCD PORTD.7
 ;#define RL1 PORTC.3
+;
 ;int dem, x = 0, dem_1;
 ;
 ;int keypad[3][3] = {
@@ -1281,8 +1283,9 @@ __GLOBAL_INI_END:
 
 	.DSEG
 ;
+;// ================= TIMER ISR =================
 ;interrupt [TIM0_OVF] void timer0_ovf_isr(void){
-; 0000 0011 interrupt [17] void timer0_ovf_isr(void){
+; 0000 0014 interrupt [17] void timer0_ovf_isr(void){
 
 	.CSEG
 _timer0_ovf_isr:
@@ -1291,79 +1294,73 @@ _timer0_ovf_isr:
 	ST   -Y,R31
 	IN   R30,SREG
 	ST   -Y,R30
-; 0000 0012     TCNT0 = 0x06;
+; 0000 0015     TCNT0 = 0x06;
 	LDI  R30,LOW(6)
 	OUT  0x32,R30
-; 0000 0013     if (x == 1) {
+; 0000 0016     if (x == 1) {
 	LDI  R30,LOW(1)
 	LDI  R31,HIGH(1)
 	CP   R30,R6
 	CPC  R31,R7
 	BRNE _0x4
-; 0000 0014         dem_1++;
+; 0000 0017         dem_1++;
 	MOVW R30,R8
 	ADIW R30,1
 	MOVW R8,R30
-; 0000 0015         if (dem_1 == 10) {
+; 0000 0018         if (dem_1 == 10) {
 	LDI  R30,LOW(10)
 	LDI  R31,HIGH(10)
 	CP   R30,R8
 	CPC  R31,R9
 	BRNE _0x5
-; 0000 0016             dem++;
+; 0000 0019             dem++;
 	MOVW R30,R4
 	ADIW R30,1
 	MOVW R4,R30
-; 0000 0017             dem_1 = 0;
+; 0000 001A             dem_1 = 0;
 	CLR  R8
 	CLR  R9
-; 0000 0018         }
-; 0000 0019         if (dem == 100) {
+; 0000 001B         }
+; 0000 001C         if (dem == 100) LEDR = 1;
 _0x5:
 	LDI  R30,LOW(100)
 	LDI  R31,HIGH(100)
 	CP   R30,R4
 	CPC  R31,R5
 	BRNE _0x6
-; 0000 001A             LEDR = 1;
 	SBI  0x12,4
-; 0000 001B         }
-; 0000 001C         if (dem == 200) {
+; 0000 001D         if (dem == 200) LEDR = 0;
 _0x6:
 	LDI  R30,LOW(200)
 	LDI  R31,HIGH(200)
 	CP   R30,R4
 	CPC  R31,R5
 	BRNE _0x9
-; 0000 001D             LEDR = 0;
 	CBI  0x12,4
-; 0000 001E         }
-; 0000 001F         if (dem == 300) {
+; 0000 001E         if (dem == 300) LEDG = 1;
 _0x9:
 	LDI  R30,LOW(300)
 	LDI  R31,HIGH(300)
 	CP   R30,R4
 	CPC  R31,R5
 	BRNE _0xC
-; 0000 0020             LEDG = 1;
 	SBI  0x12,5
-; 0000 0021         }
-; 0000 0022         if (dem == 400) {
+; 0000 001F         if (dem == 400) {
 _0xC:
 	LDI  R30,LOW(400)
 	LDI  R31,HIGH(400)
 	CP   R30,R4
 	CPC  R31,R5
 	BRNE _0xF
-; 0000 0023             LEDG = 0;
+; 0000 0020             LEDG = 0;
 	CBI  0x12,5
-; 0000 0024             dem = 0;
+; 0000 0021             dem = 0;
 	CLR  R4
 	CLR  R5
-; 0000 0025         }
-; 0000 0026     }
+; 0000 0022         }
+; 0000 0023     }
 _0xF:
-; 0000 0027 }
+; 0000 0024 }
 _0x4:
 	LD   R30,Y+
 	OUT  SREG,R30
@@ -1372,14 +1369,15 @@ _0x4:
 	RETI
 ; .FEND
 ;
+;// ================= Ð?C PHÍM =================
 ;unsigned char BUTTON()
-; 0000 002A {
+; 0000 0028 {
 _BUTTON:
 ; .FSTART _BUTTON
-; 0000 002B     char a;
-; 0000 002C     int i, j;
-; 0000 002D 
-; 0000 002E     for(j=0; j<3; j++)
+; 0000 0029     char a;
+; 0000 002A     int i, j;
+; 0000 002B 
+; 0000 002C     for(j=0; j<3; j++)
 	CALL __SAVELOCR6
 ;	a -> R17
 ;	i -> R18,R19
@@ -1389,14 +1387,14 @@ _0x13:
 	__CPWRN 20,21,3
 	BRLT PC+2
 	RJMP _0x14
-; 0000 002F     {
-; 0000 0030         if(j==0) PORTF = 0b11111101; // PF1 = 0
+; 0000 002D     {
+; 0000 002E         if(j==0) PORTF = 0b11111101;
 	MOV  R0,R20
 	OR   R0,R21
 	BRNE _0x15
 	LDI  R30,LOW(253)
 	STS  98,R30
-; 0000 0031         if(j==1) PORTF = 0b11110111; // PF3 = 0
+; 0000 002F         if(j==1) PORTF = 0b11110111;
 _0x15:
 	LDI  R30,LOW(1)
 	LDI  R31,HIGH(1)
@@ -1405,7 +1403,7 @@ _0x15:
 	BRNE _0x16
 	LDI  R30,LOW(247)
 	STS  98,R30
-; 0000 0032         if(j==2) PORTF = 0b11011111; // PF5 = 0
+; 0000 0030         if(j==2) PORTF = 0b11011111;
 _0x16:
 	LDI  R30,LOW(2)
 	LDI  R31,HIGH(2)
@@ -1414,307 +1412,414 @@ _0x16:
 	BRNE _0x17
 	LDI  R30,LOW(223)
 	STS  98,R30
-; 0000 0033 
-; 0000 0034         delay_ms(10);
+; 0000 0031 
+; 0000 0032         delay_ms(10);
 _0x17:
 	LDI  R26,LOW(10)
 	LDI  R27,0
 	CALL _delay_ms
-; 0000 0035 
-; 0000 0036         for(i=0; i<3; i++)
+; 0000 0033 
+; 0000 0034         for(i=0; i<3; i++)
 	__GETWRN 18,19,0
 _0x19:
 	__CPWRN 18,19,3
 	BRGE _0x1A
-; 0000 0037         {
-; 0000 0038             if(i==0) {
+; 0000 0035         {
+; 0000 0036             if(i==0) {
 	MOV  R0,R18
 	OR   R0,R19
 	BRNE _0x1B
-; 0000 0039                 a = PINF & 0x04; // PF2
+; 0000 0037                 a = PINF & 0x04;
 	IN   R30,0x0
 	ANDI R30,LOW(0x4)
 	MOV  R17,R30
-; 0000 003A                 if(a == 0) { delay_ms(150); return keypad[j][i]; }
+; 0000 0038                 if(a == 0) { delay_ms(150); return keypad[j][i]; }
 	CPI  R17,0
 	BRNE _0x1C
-	RCALL SUBOPT_0x0
-	RJMP _0x2020002
-; 0000 003B             }
+	CALL SUBOPT_0x0
+	RJMP _0x2040003
+; 0000 0039             }
 _0x1C:
-; 0000 003C             if(i==1) {
+; 0000 003A             if(i==1) {
 _0x1B:
 	LDI  R30,LOW(1)
 	LDI  R31,HIGH(1)
 	CP   R30,R18
 	CPC  R31,R19
 	BRNE _0x1D
-; 0000 003D                 a = PINF & 0x10; // PF4
+; 0000 003B                 a = PINF & 0x10;
 	IN   R30,0x0
 	ANDI R30,LOW(0x10)
 	MOV  R17,R30
-; 0000 003E                 if(a == 0) { delay_ms(150); return keypad[j][i]; }
+; 0000 003C                 if(a == 0) { delay_ms(150); return keypad[j][i]; }
 	CPI  R17,0
 	BRNE _0x1E
-	RCALL SUBOPT_0x0
-	RJMP _0x2020002
-; 0000 003F             }
+	CALL SUBOPT_0x0
+	RJMP _0x2040003
+; 0000 003D             }
 _0x1E:
-; 0000 0040             if(i==2) {
+; 0000 003E             if(i==2) {
 _0x1D:
 	LDI  R30,LOW(2)
 	LDI  R31,HIGH(2)
 	CP   R30,R18
 	CPC  R31,R19
 	BRNE _0x1F
-; 0000 0041                 a = PINF & 0x01; // PF0
+; 0000 003F                 a = PINF & 0x01;
 	IN   R30,0x0
 	ANDI R30,LOW(0x1)
 	MOV  R17,R30
-; 0000 0042                 if(a == 0) { delay_ms(150); return keypad[j][i]; }
+; 0000 0040                 if(a == 0) { delay_ms(150); return keypad[j][i]; }
 	CPI  R17,0
 	BRNE _0x20
-	RCALL SUBOPT_0x0
-	RJMP _0x2020002
-; 0000 0043             }
+	CALL SUBOPT_0x0
+	RJMP _0x2040003
+; 0000 0041             }
 _0x20:
-; 0000 0044         }
+; 0000 0042         }
 _0x1F:
 	__ADDWRN 18,19,1
 	RJMP _0x19
 _0x1A:
-; 0000 0045     }
+; 0000 0043     }
 	__ADDWRN 20,21,1
 	RJMP _0x13
 _0x14:
-; 0000 0046 
-; 0000 0047     return 0;
+; 0000 0044 
+; 0000 0045     return 0;
 	LDI  R30,LOW(0)
-_0x2020002:
+_0x2040003:
 	CALL __LOADLOCR6
 	ADIW R28,6
 	RET
-; 0000 0048 }
+; 0000 0046 }
 ; .FEND
 ;
+;// ================= LUU M?T KH?U M?C Ð?NH 108 =================
+;void write_default_password() {
+; 0000 0049 void write_default_password() {
+_write_default_password:
+; .FSTART _write_default_password
+; 0000 004A     eeprom_write_byte(0, '1');
+	LDI  R26,LOW(0)
+	LDI  R27,HIGH(0)
+	LDI  R30,LOW(49)
+	CALL __EEPROMWRB
+; 0000 004B     eeprom_write_byte(1, '0');
+	LDI  R26,LOW(1)
+	LDI  R27,HIGH(1)
+	LDI  R30,LOW(48)
+	CALL __EEPROMWRB
+; 0000 004C     eeprom_write_byte(2, '8');
+	LDI  R26,LOW(2)
+	LDI  R27,HIGH(2)
+	LDI  R30,LOW(56)
+	CALL __EEPROMWRB
+; 0000 004D }
+	RET
+; .FEND
+;
+;// ================= Ð?C M?T KH?U T? EEPROM =================
+;void read_password(char *pass) {
+; 0000 0050 void read_password(char *pass) {
+_read_password:
+; .FSTART _read_password
+; 0000 0051     pass[0] = eeprom_read_byte(0);
+	ST   -Y,R27
+	ST   -Y,R26
+;	*pass -> Y+0
+	LDI  R26,LOW(0)
+	LDI  R27,HIGH(0)
+	CALL __EEPROMRDB
+	LD   R26,Y
+	LDD  R27,Y+1
+	ST   X,R30
+; 0000 0052     pass[1] = eeprom_read_byte(1);
+	LDI  R26,LOW(1)
+	LDI  R27,HIGH(1)
+	CALL __EEPROMRDB
+	__PUTB1SNS 0,1
+; 0000 0053     pass[2] = eeprom_read_byte(2);
+	LDI  R26,LOW(2)
+	LDI  R27,HIGH(2)
+	CALL __EEPROMRDB
+	__PUTB1SNS 0,2
+; 0000 0054     pass[3] = '\0';
+	LD   R26,Y
+	LDD  R27,Y+1
+	ADIW R26,3
+	LDI  R30,LOW(0)
+	ST   X,R30
+; 0000 0055 }
+	RJMP _0x2040002
+; .FEND
+;
+;// ================= MAIN =================
 ;void main(void)
-; 0000 004B {
+; 0000 0059 {
 _main:
 ; .FSTART _main
-; 0000 004C     char pass[4] = {0};
-; 0000 004D     int index;
-; 0000 004E     int solansai;
-; 0000 004F     unsigned char y;
-; 0000 0050 
-; 0000 0051     lcd_init(16);
-	SBIW R28,4
+; 0000 005A     char pass[4] = {0};
+; 0000 005B     char stored_pass[4] = {0};
+; 0000 005C     int index;
+; 0000 005D     int solansai;
+; 0000 005E     unsigned char y;
+; 0000 005F 
+; 0000 0060     lcd_init(16);
+	SBIW R28,8
 	LDI  R30,LOW(0)
 	ST   Y,R30
 	STD  Y+1,R30
 	STD  Y+2,R30
 	STD  Y+3,R30
-;	pass -> Y+0
+	STD  Y+4,R30
+	STD  Y+5,R30
+	STD  Y+6,R30
+	STD  Y+7,R30
+;	pass -> Y+4
+;	stored_pass -> Y+0
 ;	index -> R16,R17
 ;	solansai -> R18,R19
 ;	y -> R21
 	LDI  R26,LOW(16)
 	RCALL _lcd_init
-; 0000 0052     LEDLCD = 1;
+; 0000 0061     LEDLCD = 1;
 	SBI  0x12,7
-; 0000 0053     DDRF  = 0b11101010;
+; 0000 0062     DDRF  = 0b11101010;
 	LDI  R30,LOW(234)
 	STS  97,R30
-; 0000 0054     PORTF = 0b00010101;
+; 0000 0063     PORTF = 0b00010101;
 	LDI  R30,LOW(21)
 	STS  98,R30
-; 0000 0055     DDRB = 0x00;
+; 0000 0064     DDRB = 0x00;
 	LDI  R30,LOW(0)
 	OUT  0x17,R30
-; 0000 0056     DDRD = 0xFF;
+; 0000 0065     DDRD = 0xFF;
 	LDI  R30,LOW(255)
 	OUT  0x11,R30
-; 0000 0057     DDRC = 0xFF;
+; 0000 0066     DDRC = 0xFF;
 	OUT  0x14,R30
-; 0000 0058     PORTB = 0x0D;
+; 0000 0067     PORTB = 0x0D;
 	LDI  R30,LOW(13)
 	OUT  0x18,R30
-; 0000 0059     ASSR = 0<<AS0;
+; 0000 0068     ASSR = 0<<AS0;
 	LDI  R30,LOW(0)
 	OUT  0x30,R30
-; 0000 005A     TCCR0 = 0x03;
+; 0000 0069     TCCR0 = 0x03;
 	LDI  R30,LOW(3)
 	OUT  0x33,R30
-; 0000 005B     TCNT0 = 0x06;
+; 0000 006A     TCNT0 = 0x06;
 	LDI  R30,LOW(6)
 	OUT  0x32,R30
-; 0000 005C     OCR0 = 0x00;
+; 0000 006B     OCR0 = 0x00;
 	LDI  R30,LOW(0)
 	OUT  0x31,R30
-; 0000 005D     TIMSK = 0x01;
+; 0000 006C     TIMSK = 0x01;
 	LDI  R30,LOW(1)
 	OUT  0x37,R30
-; 0000 005E     ETIMSK = 0x00;
+; 0000 006D     ETIMSK = 0x00;
 	LDI  R30,LOW(0)
 	STS  125,R30
-; 0000 005F     solansai = 0;
+; 0000 006E     solansai = 0;
 	__GETWRN 18,19,0
-; 0000 0060     #asm("sei")
+; 0000 006F     #asm("sei")
 	sei
-; 0000 0061 
-; 0000 0062 Start:
+; 0000 0070 
+; 0000 0071     // ================= L?N Ð?U CH?Y: GHI M?T KH?U 108 =================
+; 0000 0072     if (eeprom_read_byte(0) == 0xFF ||
+; 0000 0073         eeprom_read_byte(1) == 0xFF ||
+; 0000 0074         eeprom_read_byte(2) == 0xFF)
+	LDI  R26,LOW(0)
+	LDI  R27,HIGH(0)
+	CALL __EEPROMRDB
+	CPI  R30,LOW(0xFF)
+	BREQ _0x24
+	LDI  R26,LOW(1)
+	LDI  R27,HIGH(1)
+	CALL __EEPROMRDB
+	CPI  R30,LOW(0xFF)
+	BREQ _0x24
+	LDI  R26,LOW(2)
+	LDI  R27,HIGH(2)
+	CALL __EEPROMRDB
+	CPI  R30,LOW(0xFF)
+	BRNE _0x23
+_0x24:
+; 0000 0075     {
+; 0000 0076         write_default_password();
+	RCALL _write_default_password
+; 0000 0077     }
+; 0000 0078 
+; 0000 0079 Start:
 _0x23:
-; 0000 0063     if (solansai > 3) {
+_0x26:
+; 0000 007A     if (solansai > 3) {
 	__CPWRN 18,19,4
-	BRLT _0x24
-; 0000 0064         x = 1;
+	BRLT _0x27
+; 0000 007B         x = 1;
 	LDI  R30,LOW(1)
 	LDI  R31,HIGH(1)
 	MOVW R6,R30
-; 0000 0065         RL1 = 1;
+; 0000 007C         RL1 = 1;
 	SBI  0x15,3
-; 0000 0066     }
-; 0000 0067 
-; 0000 0068     lcd_clear();
-_0x24:
+; 0000 007D     }
+; 0000 007E 
+; 0000 007F     lcd_clear();
+_0x27:
 	RCALL _lcd_clear
-; 0000 0069     lcd_putsf("Nhap mat khau");
+; 0000 0080     lcd_putsf("Nhap mat khau");
 	__POINTW2FN _0x0,0
 	RCALL _lcd_putsf
-; 0000 006A     delay_ms(1500);
+; 0000 0081     delay_ms(1500);
 	LDI  R26,LOW(1500)
 	LDI  R27,HIGH(1500)
 	CALL _delay_ms
-; 0000 006B 
-; 0000 006C     lcd_clear();
+; 0000 0082 
+; 0000 0083     lcd_clear();
 	RCALL _lcd_clear
-; 0000 006D     y = 0;
+; 0000 0084     y = 0;
 	LDI  R21,LOW(0)
-; 0000 006E     index = 0;
+; 0000 0085     index = 0;
 	__GETWRN 16,17,0
-; 0000 006F 
-; 0000 0070     while(1)
-_0x27:
-; 0000 0071     {
-; 0000 0072         unsigned char key = BUTTON();
-; 0000 0073 
-; 0000 0074         if(key != 0)
+; 0000 0086 
+; 0000 0087     while(1)
+_0x2A:
+; 0000 0088     {
+; 0000 0089         unsigned char key = BUTTON();
+; 0000 008A 
+; 0000 008B         if(key != 0)
 	SBIW R28,1
-;	pass -> Y+1
+;	pass -> Y+5
+;	stored_pass -> Y+1
 ;	key -> Y+0
 	RCALL _BUTTON
 	ST   Y,R30
 	CPI  R30,0
 	BRNE PC+2
-	RJMP _0x2A
-; 0000 0075         {
-; 0000 0076             pass[index] = key;
+	RJMP _0x2D
+; 0000 008C         {
+; 0000 008D             pass[index] = key;
 	MOVW R30,R16
 	MOVW R26,R28
-	ADIW R26,1
+	ADIW R26,5
 	ADD  R30,R26
 	ADC  R31,R27
 	LD   R26,Y
 	STD  Z+0,R26
-; 0000 0077 
-; 0000 0078             lcd_gotoxy(y, 0);
+; 0000 008E 
+; 0000 008F             lcd_gotoxy(y, 0);
 	ST   -Y,R21
 	LDI  R26,LOW(0)
 	RCALL _lcd_gotoxy
-; 0000 0079             lcd_putchar(key);
+; 0000 0090             lcd_putchar(key);
 	LD   R26,Y
 	RCALL _lcd_putchar
-; 0000 007A 
-; 0000 007B             delay_ms(500);
+; 0000 0091 
+; 0000 0092             delay_ms(500);
 	LDI  R26,LOW(500)
 	LDI  R27,HIGH(500)
 	CALL _delay_ms
-; 0000 007C 
-; 0000 007D             lcd_gotoxy(y, 0);
+; 0000 0093 
+; 0000 0094             lcd_gotoxy(y, 0);
 	ST   -Y,R21
 	LDI  R26,LOW(0)
 	RCALL _lcd_gotoxy
-; 0000 007E             lcd_putchar('*');
+; 0000 0095             lcd_putchar('*');
 	LDI  R26,LOW(42)
 	RCALL _lcd_putchar
-; 0000 007F 
-; 0000 0080             y++;
+; 0000 0096 
+; 0000 0097             y++;
 	SUBI R21,-1
-; 0000 0081             index++;
+; 0000 0098             index++;
 	__ADDWRN 16,17,1
-; 0000 0082 
-; 0000 0083             if(index == 3)
+; 0000 0099 
+; 0000 009A             if(index == 3)
 	LDI  R30,LOW(3)
 	LDI  R31,HIGH(3)
 	CP   R30,R16
 	CPC  R31,R17
-	BRNE _0x2B
-; 0000 0084             {
-; 0000 0085                 pass[3] = '\0';
+	BRNE _0x2E
+; 0000 009B             {
+; 0000 009C                 pass[3] = '\0';
 	LDI  R30,LOW(0)
-	STD  Y+4,R30
-; 0000 0086 
-; 0000 0087                 lcd_clear();
+	STD  Y+8,R30
+; 0000 009D                 lcd_clear();
 	RCALL _lcd_clear
-; 0000 0088 
-; 0000 0089                 if(pass[0]=='1' && pass[1]=='0' && pass[2]=='8') {
-	LDD  R26,Y+1
-	CPI  R26,LOW(0x31)
-	BRNE _0x2D
-	LDD  R26,Y+2
-	CPI  R26,LOW(0x30)
-	BRNE _0x2D
-	LDD  R26,Y+3
-	CPI  R26,LOW(0x38)
-	BREQ _0x2E
-_0x2D:
-	RJMP _0x2C
-_0x2E:
-; 0000 008A                     lcd_putsf("Mat khau dung");
+; 0000 009E 
+; 0000 009F                 // Ð?c m?t kh?u dã luu
+; 0000 00A0                 read_password(stored_pass);
+	MOVW R26,R28
+	ADIW R26,1
+	RCALL _read_password
+; 0000 00A1 
+; 0000 00A2                 // So sánh
+; 0000 00A3                 if(pass[0]==stored_pass[0] &&
+; 0000 00A4                    pass[1]==stored_pass[1] &&
+; 0000 00A5                    pass[2]==stored_pass[2])
+	LDD  R30,Y+1
+	LDD  R26,Y+5
+	CP   R30,R26
+	BRNE _0x30
+	LDD  R30,Y+2
+	LDD  R26,Y+6
+	CP   R30,R26
+	BRNE _0x30
+	LDD  R30,Y+3
+	LDD  R26,Y+7
+	CP   R30,R26
+	BREQ _0x31
+_0x30:
+	RJMP _0x2F
+_0x31:
+; 0000 00A6                 {
+; 0000 00A7                     lcd_putsf("Mat khau dung");
 	__POINTW2FN _0x0,14
 	RCALL _lcd_putsf
-; 0000 008B                     RL1 = 0;
+; 0000 00A8                     RL1 = 0;
 	CBI  0x15,3
-; 0000 008C                     solansai = 0;
+; 0000 00A9                     solansai = 0;
 	__GETWRN 18,19,0
-; 0000 008D                 } else {
-	RJMP _0x31
-_0x2C:
-; 0000 008E                     lcd_putsf("Mat khau sai");
+; 0000 00AA                 }
+; 0000 00AB                 else {
+	RJMP _0x34
+_0x2F:
+; 0000 00AC                     lcd_putsf("Mat khau sai");
 	__POINTW2FN _0x0,28
 	RCALL _lcd_putsf
-; 0000 008F                     delay_ms(1000);
+; 0000 00AD                     delay_ms(1000);
 	LDI  R26,LOW(1000)
 	LDI  R27,HIGH(1000)
 	CALL _delay_ms
-; 0000 0090                     lcd_clear();
+; 0000 00AE                     lcd_clear();
 	RCALL _lcd_clear
-; 0000 0091                     solansai++;
+; 0000 00AF                     solansai++;
 	__ADDWRN 18,19,1
-; 0000 0092                     lcd_putsf("So lan sai ");
+; 0000 00B0                     lcd_putsf("So lan sai ");
 	__POINTW2FN _0x0,41
 	RCALL _lcd_putsf
-; 0000 0093                     lcd_putchar(solansai + '0');
+; 0000 00B1                     lcd_putchar(solansai + '0');
 	MOV  R26,R18
 	SUBI R26,-LOW(48)
 	RCALL _lcd_putchar
-; 0000 0094                 }
-_0x31:
-; 0000 0095                 delay_ms(2000);
+; 0000 00B2                 }
+_0x34:
+; 0000 00B3 
+; 0000 00B4                 delay_ms(2000);
 	LDI  R26,LOW(2000)
 	LDI  R27,HIGH(2000)
 	CALL _delay_ms
-; 0000 0096                 goto Start;
-	RJMP _0x23
-; 0000 0097             }
-; 0000 0098         }
-_0x2B:
-; 0000 0099     }
-_0x2A:
+; 0000 00B5                 goto Start;
+	RJMP _0x26
+; 0000 00B6             }
+; 0000 00B7         }
+_0x2E:
+; 0000 00B8     }
+_0x2D:
 	ADIW R28,1
-	RJMP _0x27
-; 0000 009A }
-_0x32:
-	RJMP _0x32
+	RJMP _0x2A
+; 0000 00B9 }
+_0x35:
+	RJMP _0x35
 ; .FEND
 	#ifndef __SLEEP_DEFINED__
 	#define __SLEEP_DEFINED__
@@ -1771,7 +1876,7 @@ _0x200000B:
 	__DELAY_USB 13
 	CBI  0x1B,2
 	__DELAY_USB 13
-	RJMP _0x2020001
+	RJMP _0x2040001
 ; .FEND
 __lcd_write_data:
 ; .FSTART __lcd_write_data
@@ -1784,7 +1889,7 @@ __lcd_write_data:
 	LD   R26,Y
 	RCALL __lcd_write_nibble_G100
 	__DELAY_USB 133
-	RJMP _0x2020001
+	RJMP _0x2040001
 ; .FEND
 _lcd_gotoxy:
 ; .FSTART _lcd_gotoxy
@@ -1799,6 +1904,7 @@ _lcd_gotoxy:
 	RCALL __lcd_write_data
 	LDD  R11,Y+1
 	LDD  R10,Y+0
+_0x2040002:
 	ADIW R28,2
 	RET
 ; .FEND
@@ -1832,7 +1938,7 @@ _0x2000011:
 	LD   R26,Y
 	CPI  R26,LOW(0xA)
 	BRNE _0x2000013
-	RJMP _0x2020001
+	RJMP _0x2040001
 _0x2000013:
 _0x2000010:
 	INC  R11
@@ -1840,7 +1946,7 @@ _0x2000010:
 	LD   R26,Y
 	RCALL __lcd_write_data
 	CBI  0x1B,0
-	RJMP _0x2020001
+	RJMP _0x2040001
 ; .FEND
 _lcd_putsf:
 ; .FSTART _lcd_putsf
@@ -1904,10 +2010,12 @@ _lcd_init:
 	LDI  R26,LOW(6)
 	RCALL __lcd_write_data
 	RCALL _lcd_clear
-_0x2020001:
+_0x2040001:
 	ADIW R28,1
 	RET
 ; .FEND
+
+	.CSEG
 
 	.DSEG
 _keypad:
@@ -1959,6 +2067,41 @@ __delay_ms0:
 	brne __delay_ms0
 __delay_ms1:
 	ret
+
+__EEPROMRDB:
+	SBIC EECR,EEWE
+	RJMP __EEPROMRDB
+	PUSH R31
+	IN   R31,SREG
+	CLI
+	OUT  EEARL,R26
+	OUT  EEARH,R27
+	SBI  EECR,EERE
+	IN   R30,EEDR
+	OUT  SREG,R31
+	POP  R31
+	RET
+
+__EEPROMWRB:
+	SBIS EECR,EEWE
+	RJMP __EEPROMWRB1
+	WDR
+	RJMP __EEPROMWRB
+__EEPROMWRB1:
+	IN   R25,SREG
+	CLI
+	OUT  EEARL,R26
+	OUT  EEARH,R27
+	SBI  EECR,EERE
+	IN   R24,EEDR
+	CP   R30,R24
+	BREQ __EEPROMWRB0
+	OUT  EEDR,R30
+	SBI  EECR,EEMWE
+	SBI  EECR,EEWE
+__EEPROMWRB0:
+	OUT  SREG,R25
+	RET
 
 __SAVELOCR6:
 	ST   -Y,R21
